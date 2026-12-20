@@ -4,7 +4,7 @@
 
 A personal fork of DXVK that adds three image-quality features to the Direct3D 9 path for Star Wars: The Old Republic: alpha-to-coverage on foliage, supersampling limited to the 3D scene, and a texture LOD bias limited to world textures. Together they aim to match the look of driver-forced SGSSAA without the blurry text, the flicker on reflective surfaces, or the frame-rate cost, and the fork also targets the intermittent stutter seen under stock DXVK. The features are built as general DXVK options switched on by a SWTOR profile, not as hard-coded game hacks.
 
-It is for one user (the author) on one machine: 3440x1440 at 180 Hz, NVIDIA GPU, 8-core 9800X3D, often with OBS recording.
+It is for one user (the author) on one machine: 3440x1440 at 180 Hz, NVIDIA GPU, 8-core 9800X3D.
 
 ## Core Value
 
@@ -77,7 +77,7 @@ The combined result must beat the current setup (native DX9 with 4x MSAA forced 
 
 - [ ] `swtor.exe` profile so the fork needs no `dxvk.conf` for default behaviour
 - [ ] README covering install, config keys, and how to update the hash lists
-- [ ] OBS game capture, alt-tab, resolution changes, and loading-screen transitions verified
+- [ ] Alt-tab, resolution changes, and loading-screen transitions verified
 
 **Cross-cutting**
 
@@ -92,10 +92,10 @@ The combined result must beat the current setup (native DX9 with 4x MSAA forced 
 - Rewriting DXVK's binding or pipeline model — DXVK 3.x already uses descriptor heaps, dynamic rendering, and graphics pipeline libraries
 - Reducing SWTOR's own CPU cost — the main-thread draw-call load belongs to the game; a translation layer cannot remove it
 - Supporting the DX12 Experimental client — it does not go through DXVK
-- Changes to the Vulkan backend in `src/dxvk` — keeping it untouched is what keeps rebases cheap
 - Stutter that also occurs on native DX9 — it comes from the game's asset streaming and main thread
 - Upstream pull requests or issues written by the agent — `AGENTS.md` reserves upstream communication for humans; offering M1 upstream is optional later work the author would do by hand
-- Optional later work (streaming frame-cap preset, higher scene MSAA count than the game offers) — deferred until M4 is done
+- OBS capture, recording, and streaming — not part of this project; FORK-PLAN.md's OBS and streaming items (OBS headroom goal, the 20-minute recording check, the streaming frame-cap preset) do not apply
+- Optional later work (higher scene MSAA count than the game offers) — deferred until M4 is done
 
 ## Context
 
@@ -103,6 +103,8 @@ The combined result must beat the current setup (native DX9 with 4x MSAA forced 
 
 **Known differences from FORK-PLAN.md.**
 
+- The plan's Architecture section says the Vulkan backend in `src/dxvk` stays untouched. That rule is dropped.
+- The plan mentions OBS capture and streaming in its goals, testing, M4, and optional work. None of that applies to this project; the research files repeat some of it and should be read the same way.
 - The plan says to branch from the `v3.0` tag. The repo is DXVK 3.2.1 and the fork builds on that. Every "3.0" in the plan should be read as "3.2.1", including the official DLL used for comparison.
 - The plan notes its file names and function boundaries follow the 2.x layout and need confirming. Checked so far against 3.2.1: `src/d3d9/d3d9_options.cpp` and `src/util/config/config.cpp` exist as described; the alpha-to-coverage logic sits in `src/d3d9/d3d9_device.cpp` around the multisample state preparation; `d3d9.cachedDynamicBuffers` no longer exists.
 - No `swtor.exe` profile exists in the tree yet. Nothing from the plan has been implemented.
@@ -123,7 +125,7 @@ The combined result must beat the current setup (native DX9 with 4x MSAA forced 
 
 ## Constraints
 
-- **Tech stack**: C++ inside DXVK's D3D9 front end (`src/d3d9`, `src/util/config`) — the Vulkan backend stays untouched to keep rebases cheap
+- **Tech stack**: C++ in DXVK, mostly the D3D9 front end (`src/d3d9`, `src/util/config`) — `src/dxvk` may be changed where a feature needs it; the limit on such changes is the rebase-time constraint below, not a ban
 - **Build**: WSL2 Ubuntu + MinGW-w64 cross-compile via upstream's `package-release.sh` — the best-tested path; debugging is through logs and profilers, not a stepping debugger
 - **Compatibility**: with no fork config keys set, behaviour must be identical to upstream — every regression can then be isolated to a key
 - **Performance**: the classifier must not add per-draw hashing or allocation — SWTOR's main thread is the bottleneck; a milestone fails if 1% lows drop more than 10% with its feature switched off
@@ -146,7 +148,9 @@ The combined result must beat the current setup (native DX9 with 4x MSAA forced 
 | If Phase 0 shows DXVK choppier than DX9, the author decides with numbers in hand | Preferred over an automatic stop/continue rule | — Pending |
 | Success is judged on the combined look versus the current Profile Inspector 4x MSAA setup | No single feature is worth the fork alone | — Pending |
 | Features are general config-gated DXVK options enabled by a SWTOR profile | Small diff against upstream; each feature testable in isolation | — Pending |
-| All changes confined to the D3D9 front end | Keeps rebases cheap | — Pending |
+| No rule that `src/dxvk` stays untouched (FORK-PLAN.md's "backend untouched" rule is dropped) | Author's decision after research showed scene-only supersampling and pre-warming may need backend changes; the M2 design step decides where the code goes | — Pending |
+| No OBS, recording, or streaming requirements | Author: those came from unrelated work and do not pertain to this project | — Pending |
+| Pipeline pre-warming, scene-only LOD bias, and alpha re-centring are conditional | Each is built only if its test shows the simpler stock path falls short | — Pending |
 | Stutter fixes (M0) come before image-quality features | The features are not worth having on a choppy base | — Pending |
 
 ## Evolution
@@ -170,4 +174,4 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-_Last updated: 2026-12-20 after initialization_
+_Last updated: 2026-12-20 after requirements scoping_
