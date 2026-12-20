@@ -125,16 +125,71 @@ Deferred. Tracked but not in the current roadmap.
 
 Which phases cover which requirements. Filled in during roadmap creation.
 
-| Requirement | Phase | Status |
-| ----------- | ----- | ------ |
+| Requirement | Phase   | Status  |
+| ----------- | ------- | ------- |
+| BASE-01     | Phase 1 | Pending |
+| BASE-02     | Phase 1 | Pending |
+| BASE-03     | Phase 1 | Pending |
+| BASE-04     | Phase 1 | Pending |
+| BASE-05     | Phase 1 | Pending |
+| BUILD-01    | Phase 1 | Pending |
+| BUILD-02    | Phase 1 | Pending |
+| BUILD-03    | Phase 1 | Pending |
+| BUILD-04    | Phase 1 | Pending |
+| BUILD-05    | Phase 1 | Pending |
+| STUT-01     | Phase 2 | Pending |
+| STUT-02     | Phase 2 | Pending |
+| STUT-03     | Phase 2 | Pending |
+| STUT-04     | Phase 2 | Pending |
+| CFG-01      | Phase 2 | Pending |
+| CFG-02      | Phase 2 | Pending |
+| CFG-03      | Phase 2 | Pending |
+| CFG-04      | Phase 2 | Pending |
+| CFG-05      | Phase 2 | Pending |
+| QA-01       | Phase 2 | Pending |
+| QA-02       | Phase 2 | Pending |
+| FMAP-01     | Phase 3 | Pending |
+| FMAP-02     | Phase 3 | Pending |
+| FMAP-03     | Phase 3 | Pending |
+| FMAP-04     | Phase 3 | Pending |
+| A2C-01      | Phase 3 | Pending |
+| A2C-02      | Phase 3 | Pending |
+| A2C-03      | Phase 3 | Pending |
+| A2C-04      | Phase 3 | Pending |
+| A2C-05      | Phase 3 | Pending |
+| QA-03       | Phase 3 | Pending |
+| CLSF-01     | Phase 4 | Pending |
+| CLSF-02     | Phase 4 | Pending |
+| CLSF-03     | Phase 4 | Pending |
+| CLSF-04     | Phase 4 | Pending |
+| CLSF-05     | Phase 4 | Pending |
+| SSAA-01     | Phase 4 | Pending |
+| SSAA-02     | Phase 4 | Pending |
+| SSAA-03     | Phase 4 | Pending |
+| SSAA-04     | Phase 4 | Pending |
+| SSAA-05     | Phase 4 | Pending |
+| SSAA-06     | Phase 4 | Pending |
+| LOD-01      | Phase 5 | Pending |
+| LOD-02      | Phase 5 | Pending |
+| PROF-01     | Phase 5 | Pending |
+| PROF-02     | Phase 5 | Pending |
+| PROF-03     | Phase 5 | Pending |
+| PROF-04     | Phase 5 | Pending |
+| QA-04       | Phase 5 | Pending |
+| QA-05       | Phase 5 | Pending |
+
+**Mapping notes:**
+
+- Each cross-cutting QA requirement is mapped to the phase where it is first set up or finally checked. QA-01 and QA-02 are set up in Phase 2 (M0) and recur at the M1, M2, M3 (if built) and M4 tags. QA-03 is set up in Phase 3 (M1, the first image-quality milestone) and recurs in Phases 4 and 5. QA-04 and QA-05 are checked in Phase 5. QA-05's rebase limit also constrains any upstream-file change in earlier phases.
+- Conditional requirements and their triggers: STUT-04 (Phase 2) depends on the STUT-01 diagnosis, A2C-05 (Phase 3) on the A2C-04 screenshots, and LOD-01 (Phase 5) on the FMAP-04 test. If the trigger does not fire, the requirement is closed as "not needed" with that evidence.
 
 **Coverage:**
 
 - v1 requirements: 50 total
-- Mapped to phases: 0
-- Unmapped: 50 ⚠️
+- Mapped to phases: 50
+- Unmapped: 0
 
 ---
 
 _Requirements defined: 2026-12-20_
-_Last updated: 2026-12-20 after initial definition_
+_Last updated: 2026-12-20 after roadmap creation_
