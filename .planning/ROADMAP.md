@@ -37,12 +37,17 @@ Decimal phases appear between their surrounding integers in numeric order.
 4. Following a written procedure, the author builds `x64/d3d9.dll` (release and `debugoptimized`) from this tree in WSL2 with MinGW-w64 posix, swaps it with the official DLL in the game folder, and the log shows which one loaded.
 5. A Fleet capture on the self-built unmodified DLL falls within measured noise of configuration B, and a written rebase checklist exists.
 
-**Plans**: 2 plans
+**Plans**: 7 plans (measurement half 01-01 to 01-05, build half 01-06 to 01-07 after a "go")
 
 Plans:
 
-- [ ] 01-01: MSAA premise check, baseline capture procedure and environment record, author captures, go/no-go record
-- [ ] 01-02: WSL2 toolchain, release and debugoptimized builds, DLL swap and identification, Fleet verification, rebase checklist
+- [ ] 01-01-PLAN.md — DLL/conf swap tool with the official DLL adopted, BASE-01 RenderDoc procedure, author's D-06 fallback decision
+- [ ] 01-02-PLAN.md — Capture ingest, CapFrameX-identical analysis with pooled noise, environment-record scripts (parallel with 01-01)
+- [ ] 01-03-PLAN.md — Author's RenderDoc AA sweep, premise table and D-08 verdict, BASE-01 gate decision
+- [ ] 01-04-PLAN.md — Capture protocol (settings, spot cards, Latin-square sessions, BASE-04 shot list) and smoke test
+- [ ] 01-05-PLAN.md — Nine baseline sessions and stills, analysis and environment records, go/no-go and branch-base decision
+- [ ] 01-06-PLAN.md — WSL2 posix MinGW toolchain, annotated v3.2.1 tag, release and debugoptimized builds, build procedure, rebase checklist
+- [ ] 01-07-PLAN.md — Swap and log identification of all three DLLs, Fleet verification against baseline noise, author confirmation
 
 **Gates**: BASE-01 is a hard gate and runs before any fps capture. BASE-05 is an author decision checkpoint, not an automatic rule. Toolchain work (01-02) starts after a "go".
 **Author checkpoints**: BASE-01, BASE-03, BASE-04, BASE-05, BUILD-02 are in-game captures or decisions the author performs and reports back. The agent prepares procedures, configs and analysis.
@@ -160,7 +165,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase                                   | Plans Complete | Status      | Completed |
 | --------------------------------------- | -------------- | ----------- | --------- |
-| 1. Baseline and Stock Build             | 0/2            | Not started | -         |
+| 1. Baseline and Stock Build             | 0/7            | Not started | -         |
 | 2. Smooth Keys-Off Base (M0)            | 0/3            | Not started | -         |
 | 3. Frame Map and Alpha-to-Coverage (M1) | 0/3            | Not started | -         |
 | 4. Scene-Only Supersampling (M2)        | 0/3            | Not started | -         |
