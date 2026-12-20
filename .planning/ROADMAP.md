@@ -37,12 +37,12 @@ Decimal phases appear between their surrounding integers in numeric order.
 4. Following a written procedure, the author builds `x64/d3d9.dll` (release and `debugoptimized`) from this tree in WSL2 with MinGW-w64 posix, swaps it with the official DLL in the game folder, and the log shows which one loaded.
 5. A Fleet capture on the self-built unmodified DLL falls within measured noise of configuration B, and a written rebase checklist exists.
 
-**Plans**: 7 plans (measurement half 01-01 to 01-05, build half 01-06 to 01-07 after a "go")
+**Plans**: 7 plans, 2/7 executed (measurement half 01-01 to 01-05, build half 01-06 to 01-07 after a "go")
 
 Plans:
 **Wave 1**
-- [ ] 01-01-PLAN.md — DLL/conf swap tool with the official DLL adopted, BASE-01 RenderDoc procedure, author's D-06 fallback decision and terms-of-service acknowledgement
-- [ ] 01-02-PLAN.md — Capture ingest, CapFrameX-identical analysis with pooled noise, environment-record scripts (parallel with 01-01)
+- [x] 01-01-PLAN.md — DLL/conf swap tool with the official DLL adopted, BASE-01 RenderDoc procedure, author's D-06 fallback decision and terms-of-service acknowledgement
+- [x] 01-02-PLAN.md — Capture ingest, CapFrameX-identical analysis with pooled noise, environment-record scripts (parallel with 01-01)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 01-03-PLAN.md — Author's RenderDoc AA sweep, premise table and D-08 verdict, BASE-01 gate decision
@@ -175,7 +175,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase                                   | Plans Complete | Status      | Completed |
 | --------------------------------------- | -------------- | ----------- | --------- |
-| 1. Baseline and Stock Build             | 0/7            | Not started | -         |
+| 1. Baseline and Stock Build             | 2/7            | In Progress | -         |
 | 2. Smooth Keys-Off Base (M0)            | 0/3            | Not started | -         |
 | 3. Frame Map and Alpha-to-Coverage (M1) | 0/3            | Not started | -         |
 | 4. Scene-Only Supersampling (M2)        | 0/3            | Not started | -         |

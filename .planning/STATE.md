@@ -1,12 +1,12 @@
 ---
 foundry_state_version: 1.0
-status: planning
+status: Ready to execute
 progress:
-  total_phases: 5
+  [███░░░░░░░] 29%
   completed_phases: 0
-  total_plans: 14
-  completed_plans: 0
-  percent: 0
+  total_plans: 7
+  completed_plans: 2
+  percent: 29
 ---
 
 # Project State
@@ -21,17 +21,17 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 ## Current Position
 
 Phase: 01 (Baseline and Stock Build) — EXECUTING
-Plan: 1 of 7
-Status: Executing Phase 01
-Last activity: 2026-12-20 — Phase 01 execution started
+Plan: 3 of 7 (01-01 and 01-02 complete)
+Status: Ready to execute
+Last activity: 2026-12-20 — Plans 01-01 and 01-02 complete
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [███░░░░░░░] 29%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 0
+- Total plans completed: 2
 - Average duration: -
 - Total execution time: 0.0 hours
 
@@ -59,6 +59,10 @@ Recent decisions affecting current work:
 - [Roadmap]: STUT-04, A2C-05 and LOD-01 are conditional. Each is built only if its trigger test fires, otherwise closed as "not needed" with evidence.
 - [Roadmap]: `src/dxvk` changes are allowed. The SSAA-01 design note decides where M2's variant code lives. The only limit is the QA-05 rebase target.
 - [Roadmap]: The base is DXVK 3.2.1. The build is WSL2 + MinGW-w64 (posix).
+- [01-01]: Author signed off deviation `deviation-direct-launch-early`: RenderDoc attach order is layer route, Capture Child Processes, direct start of swtor.exe, then debug-log fallback 1, conf R, then stop and ask. Fallback 1 is not skipped.
+- [01-01]: Data root stays `D:\dxvk-swtor-data`. ToS question acknowledged by the author in their own words (docs/swtor-capture-protocol.md 3.2); DLL swaps into the game folder are unblocked.
+- [01-01]: RenderDoc is installed (author, 2026-12-20); plan 01-03 skips the install step.
+- [01-02]: Before real runs, change CapFrameX from `CaptureTime = 20.0` with overlay on to 60 s with overlay off.
 
 ### Pending Todos
 
@@ -80,6 +84,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-20T21:11:09.599Z
-Stopped at: Phase 1 context gathered
-Resume file: .planning/phases/01-baseline-and-stock-build/01-CONTEXT.md
+Last session: 2026-12-20
+Stopped at: Completed 01-01-PLAN.md and 01-02-PLAN.md
+Resume file: .planning/phases/01-baseline-and-stock-build/01-03-PLAN.md
