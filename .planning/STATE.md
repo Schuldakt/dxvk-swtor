@@ -16,14 +16,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-20)
 
 **Core value:** The combined result must beat native DX9 with Profile Inspector 4x MSAA overall: a better-looking 3D scene, untouched UI text, and frame times no worse.
-**Current focus:** Phase 1 - Baseline and Stock Build
+**Current focus:** Phase 01 — Baseline and Stock Build
 
 ## Current Position
 
-Phase: 1 of 5 (Baseline and Stock Build)
-Plan: 0 of 2 in current phase
-Status: Ready to execute
-Last activity: 2026-12-20 - Roadmap created (5 phases, 50/50 requirements mapped)
+Phase: 01 (Baseline and Stock Build) — EXECUTING
+Plan: 1 of 7
+Status: Executing Phase 01
+Last activity: 2026-12-20 — Phase 01 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
