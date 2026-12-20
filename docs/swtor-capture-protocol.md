@@ -96,10 +96,27 @@ If both routes fail, try nothing else from this section. Go to section 3.1 and f
 
 ### 3.1 Fallback order (D-06)
 
-Pending author decision in plan 01-01 Task 3
+Chosen option: deviation-direct-launch-early
+
+Deviation sign-off (author, deviation-direct-launch-early): "I approve trying a direct start of swtor.exe before the debug-log fallback." (2026-12-20)
+
+Order of methods:
+
+1. RenderDoc route 1 (layer route, `launch-measure.cmd renderdoc`).
+2. RenderDoc route 2 (`Launch Application` on `launcher.exe` with Capture Child Processes).
+3. Direct start of swtor.exe from RenderDoc `Launch Application`, using the command line from the Workaround mechanics paragraph in section 3 (moved here from fallback 2 by the deviation above).
+4. Fallback 1, stock debug logging: one launch of `launcher.exe` from a cmd window after `set DXVK_LOG_LEVEL=debug` (not through `launch-measure.cmd`, which sets `info`), reach the premise pose at one AA level above Off, exit, run `ingest_capture.py session --id base01-fallback1 --cfg B`, and search the saved log for sample or multisample lines.
+5. Fallback 2, the rest of the RenderDoc workarounds: `swap_dll.py conf R` for the capture run only, combined with whichever route attached.
+6. If none of the above works, stop and ask the author.
+
+At the stop point the agent lists the remaining options (RESEARCH Pattern 1, including the `api_dump` layer and a logging DLL) and waits; `api_dump` is raised only at the stop point, and none of these options is approved in advance.
+
+Source evidence: `src/d3d9/d3d9_device.cpp:8895-8904` logs no MultiSampleType; `src/d3d9/d3d9_common_texture.cpp:59-72` logs samples only on a creation error. Recorded 2026-12-20.
 
 ### 3.2 Terms of service (author)
 
 No official statement on replacement `d3d9.dll` files for SWTOR was found in research. The fork only translates rendering and reads no game memory, but whether using a replacement `d3d9.dll` puts an account at risk is the author's call (RESEARCH assumption A15). No `swap_dll.py use` into the game folder happens until the line below holds the author's own words.
 
-ToS acknowledgement (author): PENDING
+ToS acknowledgement (author): ACKNOWLEDGED
+
+Author's words: "tos acknowledged: the devs are aware of such tools being used. People actively post about them on the forums with no repurcussions" (2026-12-20)
