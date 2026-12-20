@@ -726,22 +726,35 @@ next launch: log should show   DXVK: 3.2.1   |   Build: x86_64 gcc 16.2.0
 | A16 | The RenderDoc Python snippet's flag arithmetic works | Code Examples | Adjust in the shell. |
 | A17 | Archive behaviour of the phase folder (reason for `tools/swtor/`) | Recommended file layout | Scripts could live in the phase folder instead. |
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+Each question is settled by the plan or checkpoint named in its **RESOLVED** line. Nothing here is answered in advance of that checkpoint.
 
 1. **Does the fork stay on 3.2.1 plus 11, or move to the tag?**
    - Known: `swtor` is on `104cf5c7`, 11 upstream commits past `83247ae0`; the eight planning commits touch only `.planning/` and `CLAUDE.md`; the source differences are in `src/dxvk`, `src/util/config` and the HUD.
    - Unclear: whether the author meant "3.2.1 exactly" (PROJECT.md says "the checked-out DXVK 3.2.1 tree").
    - Recommendation: build all Phase 1 stock DLLs at the tag; add the optional base build; put the choice to the author at the go/no-go. Moving the base is `git rebase --onto 83247ae0 104cf5c7 swtor`, a history rewrite of doc-only commits, not to be done in the middle of the captures.
+   - **RESOLVED:** settled at 01-05 Task 3 (the author's `Base choice (author):` line in go-no-go.md). Plan 01-06 builds at the tag either way.
 2. **Which AA menu levels exist and what do they write?** Unknown until the sweep; the table answers it. If no level gives exactly 4 samples, D-11 says use High and note it.
+   - **RESOLVED:** settled by 01-03 (Task 1 sweep reports the menu labels, Task 2 table records the INI `AntiAliasingLevel` per label, Task 3 gate call confirms the label for B and C); 01-04 Task 3 copies that label into the protocol settings table.
 3. **Which attach route works with the launcher?** Try layer route, child capture, direct launch, in that order; if all fail, stop and ask, offering the `api_dump` layer or a temporary logging DLL.
+   - **RESOLVED:** the fallback order after the routes is settled at 01-01 Task 3 (D-06 as written unless the author signs off a deviation); the route that worked is recorded in 01-03 Task 1 and in the Method section written by 01-03 Task 2. The `api_dump` layer and a logging DLL are only raised at the D-06 stop point, never pre-approved.
 4. **Does the launcher pass the environment and the working directory?** Evidence for the working directory is the log and conf location. The environment is untested; `tasklist /m` after the first `launch-measure.cmd` run answers it.
+   - **RESOLVED:** settled by the 01-04 smoke test (Task 3 checks 4 and 5: layer modules absent from swtor.exe, `Found config file: dxvk.conf` in the smoke-b log).
 5. **What does the author's Profile Inspector profile contain?** Not read (read-only research). Export it and look for a frame-rate limiter, V-Sync override or low-latency mode, which D-10 forbids.
+   - **RESOLVED:** settled by 01-04 Task 3 step 6 (`.nip` export, search for limiter, V-Sync and low-latency settings, recorded in env-smoke.md).
 6. **Which vertex shaders fail, and does it matter visually?** See Pitfall 14.
+   - **RESOLVED:** counts recorded in 01-03 Task 2 (`## Side observations`) and the env records from 01-04; the visual effect is checked in 01-05 Task 2 (A versus B versus C Fleet still in base04-visual.md).
 7. **Where should the evidence and builds root live?** Recommended `D:\dxvk-swtor-data\`; the author may prefer another path, and the scripts read it from one setting.
+   - **RESOLVED:** settled at 01-01 Task 3 (author replies "data root ok" or names another path).
 8. **Foliage spot, Fleet pose, dummy location and rotation.** Author picks; the plan forces the write-down.
+   - **RESOLVED:** settled by 01-04 Task 3 (spot cards filled from the author's smoke-test report). The BASE-01 premise scene is separate: any stable Fleet main-ring pose, recorded in base01-msaa-premise.md by 01-03.
 9. **How to note Fleet crowd size?** Recommended: a screenshot at the capture pose plus an approximate count in the run sheet. No in-game readout was found. In-game coordinates are also unconfirmed [ASSUMED]; if the game shows none, the reference screenshot and the zoom-out-to-limit camera are the repeatable pose.
+   - **RESOLVED:** settled by 01-04 Task 3 (spot cards: coordinates or reference screenshot) and the `--note "fleet crowd ~N"` field on every `ingest_capture.py session` run; 01-03 records whether coordinates are shown when it writes the premise scene.
 10. **Does a game patch remove a dropped-in `d3d9.dll`?** Unknown; keep the hash manifest and check `status` at every session start.
+   - **RESOLVED:** handled by the hash manifest and `swap_dll.py status` (01-01 Task 1) and the session-start rule in protocol section 2 (01-01 Task 2); a missing DLL shows as `absent (native)` before any run.
 11. **Terms of service.** No official statement found; the fork changes rendering only.
+   - **RESOLVED:** settled at the 01-01 Task 3 checkpoint, where the author writes their own acknowledgement (or declines) before any DLL is swapped into the game folder. The agent records the author's words only; it does not accept the risk on the author's behalf.
 
 ## Environment Availability
 

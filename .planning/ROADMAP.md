@@ -41,7 +41,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 Plans:
 
-- [ ] 01-01-PLAN.md — DLL/conf swap tool with the official DLL adopted, BASE-01 RenderDoc procedure, author's D-06 fallback decision
+- [ ] 01-01-PLAN.md — DLL/conf swap tool with the official DLL adopted, BASE-01 RenderDoc procedure, author's D-06 fallback decision and terms-of-service acknowledgement
 - [ ] 01-02-PLAN.md — Capture ingest, CapFrameX-identical analysis with pooled noise, environment-record scripts (parallel with 01-01)
 - [ ] 01-03-PLAN.md — Author's RenderDoc AA sweep, premise table and D-08 verdict, BASE-01 gate decision
 - [ ] 01-04-PLAN.md — Capture protocol (settings, spot cards, Latin-square sessions, BASE-04 shot list) and smoke test
@@ -49,7 +49,7 @@ Plans:
 - [ ] 01-06-PLAN.md — WSL2 posix MinGW toolchain, annotated v3.2.1 tag, release and debugoptimized builds, build procedure, rebase checklist
 - [ ] 01-07-PLAN.md — Swap and log identification of all three DLLs, Fleet verification against baseline noise, author confirmation
 
-**Gates**: BASE-01 is a hard gate and runs before any fps capture. BASE-05 is an author decision checkpoint, not an automatic rule. Toolchain work (01-02) starts after a "go".
+**Gates**: BASE-01 is a hard gate and runs before any fps capture. BASE-05 is an author decision checkpoint, not an automatic rule. Toolchain work (01-06, 01-07) starts after a "go"; 01-02 is pre-go measurement tooling (D-01's "plan 01-02" refers to the toolchain half, now 01-06 and 01-07).
 **Author checkpoints**: BASE-01, BASE-03, BASE-04, BASE-05, BUILD-02 are in-game captures or decisions the author performs and reports back. The agent prepares procedures, configs and analysis.
 
 ### Phase 2: Smooth Keys-Off Base (M0)
