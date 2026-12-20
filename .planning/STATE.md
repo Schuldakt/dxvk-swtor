@@ -1,5 +1,5 @@
 ---
-foundry_state_version: "1.0"
+foundry_state_version: 1.0
 status: planning
 progress:
   total_phases: 5
@@ -22,7 +22,7 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 
 Phase: 1 of 5 (Baseline and Stock Build)
 Plan: 0 of 2 in current phase
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-12-20 - Roadmap created (5 phases, 50/50 requirements mapped)
 
 Progress: [░░░░░░░░░░] 0%
