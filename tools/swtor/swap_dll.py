@@ -167,31 +167,456 @@ def refuse(ctx, args, reason):
 
 
 # ---------------------------------------------------------------------------
-# Commands. RED commit: stubs only; the selftest below must fail against them.
+# Manifest, file state and the guards every mutating command shares
 # ---------------------------------------------------------------------------
 
-def cmd_init(ctx, args):
-  raise NotImplementedError("init")
+def load_manifest(ctx, required=True):
+  """Read builds/manifest.json. Returns None when it is absent and required is False."""
+  path = ctx.manifest_path
+  if not path.is_file():
+    if required:
+      raise Refusal("no manifest at %s; run `swap_dll.py init` first" % path)
+    return None
+  try:
+    with open(str(path), "r", encoding="utf-8") as handle:
+      data = json.load(handle)
+  except (OSError, ValueError) as err:
+    raise Refusal("manifest %s is unreadable: %s" % (path, err))
+  if (not isinstance(data, dict) or data.get("schema") != SCHEMA
+      or not isinstance(data.get("dlls"), dict) or not isinstance(data.get("confs"), dict)):
+    raise Refusal("manifest %s does not follow schema %d" % (path, SCHEMA))
+  return data
 
 
-def cmd_adopt(ctx, args):
-  raise NotImplementedError("adopt")
+def save_manifest(ctx, manifest):
+  """Write through a temp file, so a crash cannot leave half a manifest behind."""
+  tmp = ctx.builds / "manifest.json.tmp"
+  with open(str(tmp), "w", encoding="utf-8", newline="\n") as handle:
+    handle.write(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+  os.replace(str(tmp), str(ctx.manifest_path))
+
+
+class FileState(object):
+  """What sits at a managed name in the game folder."""
+
+  def __init__(self, state, name=None, sha256=None, size=None, note=""):
+    self.state = state  # "absent", "managed" or "unmanaged"
+    self.name = name
+    self.sha256 = sha256
+    self.size = size
+    self.note = note
+
+
+def inspect_file(path, manifest, section):
+  """Absent, managed (its sha256 is in the manifest section) or unmanaged."""
+  if path.is_symlink():
+    return FileState("unmanaged", note="it is a symbolic link")
+  if not path.exists():
+    return FileState("absent")
+  if not path.is_file():
+    return FileState("unmanaged", note="it is not a regular file")
+  sha = sha256_file(path)
+  name = None
+  if manifest is not None:
+    for key, entry in manifest[section].items():
+      if entry.get("sha256") == sha:
+        name = key
+        break
+  return FileState("managed" if name else "unmanaged", name, sha, path.stat().st_size)
+
+
+def describe_unmanaged(current):
+  return current.note or "sha256 %s" % current.sha256
+
+
+def check_processes(ctx):
+  """Returns (running, error): the watched image names that run, or why that is unknown."""
+  try:
+    images = set(str(name).lower() for name in ctx.list_processes())
+  except Exception as err:  # any failure means "unknown", which mutating commands treat as unsafe
+    return [], (str(err) or err.__class__.__name__)
+  return [name for name in GAME_PROCESSES if name.lower() in images], None
+
+
+def require_game_ready(ctx):
+  """Guard of use, native and conf: the right folder, and the game closed.
+
+  A running game is the one condition that closing the game fixes. A real run
+  refuses; a dry run returns it as a note, so the preview still shows the plan.
+  """
+  if not ctx.game_dir.is_dir():
+    raise Refusal("game folder not found: %s" % ctx.game_dir)
+  if not (ctx.game_dir / "swtor.exe").is_file():
+    raise Refusal("swtor.exe is not in %s, so this is not the retailclient folder" % ctx.game_dir)
+  running, error = check_processes(ctx)
+  if error:
+    problem = "could not check whether the game is running (%s); not touching the game folder" % error
+  elif running:
+    problem = ("still running: %s; close the game and the launcher first, a loaded DLL cannot be replaced"
+               % ", ".join(running))
+  else:
+    return []
+  if ctx.dry_run:
+    return ["a real run would be refused right now: %s" % problem]
+  raise Refusal(problem)
+
+
+def manifest_source(ctx, entry, label):
+  """The builds-folder file behind a manifest entry, after checking its sha256 and size."""
+  raw = str(entry.get("path", ""))
+  rel = PurePosixPath(raw)
+  if (not rel.parts or rel.is_absolute()
+      or any(part == ".." or "\\" in part or ":" in part for part in rel.parts)):
+    raise Refusal("manifest path %r for %s must be relative and stay inside the builds folder" % (raw, label))
+  src = ctx.builds.joinpath(*rel.parts)
+  if not src.is_file():
+    raise Refusal("%s is missing; it is the manifest source for %s" % (src, label))
+  size = entry.get("size")
+  if sha256_file(src) != entry.get("sha256") or (size is not None and src.stat().st_size != size):
+    raise Refusal("%s does not match the manifest sha256 for %s; the copy in the builds folder "
+                  "changed or is damaged" % (src, label))
+  return src
+
+
+def copy_verified(src, dst, sha, previous_sha):
+  """Copy src over dst and prove the result has the expected sha256.
+
+  A failed copy that left something new at dst is removed again, so the next
+  command sees "absent" instead of an unmanaged file. If dst still holds what
+  it held before (previous_sha), it is left alone.
+  """
+  failure = None
+  try:
+    shutil.copyfile(str(src), str(dst))
+  except OSError as err:
+    failure = err
+  try:
+    got = sha256_file(dst) if dst.is_file() else None
+  except OSError:
+    got = None
+  if failure is None and got == sha:
+    return
+  if got is not None and got != previous_sha:
+    try:
+      dst.unlink()
+    except OSError:
+      pass
+  raise Refusal("copying to %s failed (%s); check that file before launching the game"
+                % (dst, failure or "sha256 mismatch after the copy"))
+
+
+# ---------------------------------------------------------------------------
+# status
+# ---------------------------------------------------------------------------
+
+def status_lines(ctx, manifest):
+  out = []
+  game = ctx.game_dir
+  if not game.is_dir():
+    out.append("game dir   : %s  (NOT FOUND)" % game)
+  else:
+    exe = "present" if (game / "swtor.exe").is_file() else "MISSING"
+    out.append("game dir   : %s  (swtor.exe %s)" % (game, exe))
+  running, error = check_processes(ctx)
+  if error:
+    out.append("processes  : unknown (%s)" % error)
+  else:
+    out.append("processes  : " + ", ".join(
+      "%s %s" % (name, "RUNNING" if name in running else "not running") for name in GAME_PROCESSES))
+  if manifest is None:
+    out.append("manifest   : MISSING at %s (run: swap_dll.py init)" % ctx.manifest_path)
+  else:
+    out.append("manifest   : %s  (%d DLLs, %d confs)" % (ctx.manifest_path, len(manifest["dlls"]), len(manifest["confs"])))
+
+  dll = inspect_file(ctx.game_dll, manifest, "dlls")
+  if dll.state == "absent":
+    out.append("d3d9.dll   : absent (native)")
+  elif dll.state == "managed":
+    out.append("d3d9.dll   : %s (managed), %s bytes" % (dll.name, format(dll.size, ",")))
+    out.append("             sha256 %s" % dll.sha256)
+  else:
+    out.append("d3d9.dll   : UNMANAGED, not in the manifest (%s)" % describe_unmanaged(dll))
+    if dll.sha256:
+      out.append("             %s bytes" % format(dll.size, ","))
+
+  conf = inspect_file(ctx.game_conf, manifest, "confs")
+  if conf.state == "absent":
+    out.append("dxvk.conf  : absent")
+  elif conf.state == "managed":
+    out.append("dxvk.conf  : %s (managed)" % conf.name)
+    out.append("             sha256 %s" % conf.sha256)
+    out.extend("             %s" % line for line in manifest["confs"][conf.name].get("lines", []))
+  else:
+    out.append("dxvk.conf  : UNMANAGED, not in the manifest (%s)" % describe_unmanaged(conf))
+    if conf.sha256:
+      text = ctx.game_conf.read_bytes().decode("utf-8", "replace")
+      out.extend("             %s" % line for line in settings_lines(text)[:8])
+
+  if dll.state == "absent":
+    out.append("next launch: native Direct3D 9, so no DXVK lines in the log and dxvk.conf is ignored")
+  elif dll.state == "managed":
+    expected = manifest["dlls"][dll.name].get("expect_log") or {}
+    out.append("next launch: log should show   DXVK: %s   |   Build: %s"
+               % (expected.get("DXVK", "?"), expected.get("Build", "?")))
+    if conf.state != "absent":
+      out.append("             and the line: Found config file: dxvk.conf")
+  else:
+    out.append("next launch: UNKNOWN, the d3d9.dll in the game folder is not in the manifest")
+  return out
+
+
+def print_status(ctx, heading=None):
+  manifest = load_manifest(ctx, required=False)
+  if heading:
+    print(heading)
+  print("\n".join(status_lines(ctx, manifest)))
 
 
 def cmd_status(ctx, args):
-  raise NotImplementedError("status")
+  print_status(ctx)
+  return EXIT_OK
+
+
+# ---------------------------------------------------------------------------
+# init and adopt (the agent may run these; they only touch the data root)
+# ---------------------------------------------------------------------------
+
+def valid_name(name):
+  return bool(NAME_RE.match(name)) and name.split(".")[0].lower() not in RESERVED_NAMES
+
+
+def conf_templates(ctx):
+  """name -> bytes of every conf template. CRLF becomes LF so git's autocrlf cannot change a hash."""
+  if not ctx.conf_src.is_dir():
+    raise Refusal("conf template folder not found: %s" % ctx.conf_src)
+  found = {}
+  for path in sorted(ctx.conf_src.glob("*.conf")):
+    if not NAME_RE.match(path.stem):
+      raise Refusal("conf template name %r is not a plain name" % path.name)
+    raw = path.read_bytes()
+    if raw.startswith(BOM):
+      raise Refusal("%s starts with a UTF-8 byte order mark, which makes DXVK skip its first line" % path)
+    found[path.stem] = raw.replace(b"\r\n", b"\n")
+  if not found:
+    raise Refusal("no *.conf templates in %s" % ctx.conf_src)
+  return found
+
+
+def cmd_init(ctx, args):
+  templates = conf_templates(ctx)
+  manifest = load_manifest(ctx, required=False)
+  fresh = manifest is None
+  if fresh:
+    manifest = {"schema": SCHEMA, "dlls": {}, "confs": {}}
+  conf_dir = ctx.builds / "conf"
+  folders = [conf_dir] + [ctx.data_root / "evidence" / "phase01" / Path(*sub.split("/")) for sub in EVIDENCE_DIRS]
+  todo = ["create folder %s" % folder for folder in folders if not folder.is_dir()]
+  copies = []   # (destination, bytes)
+  records = {}  # conf name -> manifest entry
+  # Decide everything before changing anything, so a refusal leaves no half-done state.
+  for name, data in sorted(templates.items()):
+    sha = sha256_bytes(data)
+    entry = manifest["confs"].get(name)
+    if entry is not None and entry.get("sha256") != sha:
+      raise Refusal("conf %s differs from its manifest entry (manifest %s, template %s); init never overwrites a conf"
+                    % (name, entry.get("sha256"), sha))
+    dest = conf_dir / (name + ".conf")
+    if dest.exists():
+      if sha256_file(dest) != sha:
+        raise Refusal("%s already exists and differs from the template; init never overwrites a conf" % dest)
+    else:
+      copies.append((dest, data))
+      todo.append("copy conf %s to %s" % (name, dest))
+    if entry is None:
+      records[name] = {
+        "path": "conf/%s.conf" % name,
+        "sha256": sha,
+        "lines": settings_lines(data.decode("utf-8", "replace")),
+      }
+      todo.append("record conf %s in the manifest" % name)
+  if fresh:
+    todo.append("create the manifest %s" % ctx.manifest_path)
+  if not todo:
+    print("init: nothing to do; the folders, conf copies and manifest are already in place.")
+    log_action(ctx, "init", None, None, "noop")
+    return EXIT_OK
+  if ctx.dry_run:
+    print("DRY RUN: init would:")
+    for item in todo:
+      print("  - %s" % item)
+    print("Nothing was changed.")
+    return EXIT_OK
+  for folder in folders:
+    folder.mkdir(parents=True, exist_ok=True)
+  for dest, data in copies:
+    dest.write_bytes(data)
+    if sha256_file(dest) != sha256_bytes(data):
+      raise Refusal("the copy at %s does not match its template" % dest)
+  manifest["confs"].update(records)
+  manifest["confs"] = dict(sorted(manifest["confs"].items()))
+  save_manifest(ctx, manifest)
+  log_action(ctx, "init", None, None, "ok")
+  print("init: done.")
+  for item in todo:
+    print("  - %s" % item)
+  return EXIT_OK
+
+
+def cmd_adopt(ctx, args):
+  name = args.name
+  if not valid_name(name):
+    raise Refusal("%r is not a usable DLL name; use letters, digits, '.', '_' and '-', "
+                  "starting with a letter or digit" % name)
+  expected = args.expect_sha256.strip().lower()
+  if not SHA_RE.match(expected):
+    raise Refusal("--expect-sha256 must be 64 hex digits")
+  src = Path(args.file)
+  if not src.is_file():
+    raise Refusal("file not found: %s" % src)
+  manifest = load_manifest(ctx)
+  actual = sha256_file(src)
+  if actual != expected:
+    raise Refusal("sha256 of %s is %s but --expect-sha256 says %s; not adopting" % (src, actual, expected))
+  size = src.stat().st_size
+  existing = manifest["dlls"].get(name)
+  if existing is not None and existing.get("sha256") != actual:
+    raise Refusal("%s is already adopted with a different sha256 (%s); pick a new name" % (name, existing.get("sha256")))
+  for key, entry in manifest["dlls"].items():
+    if key != name and entry.get("sha256") == actual:
+      raise Refusal("this file is already adopted as %r; one hash is never stored under two names" % key)
+  dest_dir = ctx.builds / name
+  dest = dest_dir / DLL_NAME
+  if existing is not None and dest.is_file() and sha256_file(dest) == actual:
+    print("adopt: %s is already adopted with this hash; nothing to do." % name)
+    log_action(ctx, "adopt", name, actual, "noop: already adopted")
+    return EXIT_OK
+  if ctx.dry_run:
+    print("DRY RUN: would copy %s to %s (sha256 %s, %d bytes) and %s the manifest entry %s. Nothing was changed."
+          % (src, dest, actual, size, "keep" if existing else "add", name))
+    return EXIT_OK
+  dest_dir.mkdir(parents=True, exist_ok=True)
+  shutil.copyfile(str(src), str(dest))
+  if sha256_file(dest) != actual:
+    dest.unlink()
+    raise Refusal("the copy at %s did not match sha256 %s and was removed" % (dest, actual))
+  info = src.parent / "build-info.json"
+  if info.is_file():
+    shutil.copyfile(str(info), str(dest_dir / "build-info.json"))
+  if existing is None:
+    manifest["dlls"][name] = {
+      "path": "%s/%s" % (name, DLL_NAME),
+      "sha256": actual,
+      "size": size,
+      "source": args.source or "adopted by swap_dll.py, no source given",
+      "expect_log": {"DXVK": args.expect_dxvk, "Build": args.expect_build},
+      "added_utc": ctx.now(),
+    }
+    save_manifest(ctx, manifest)
+  log_action(ctx, "adopt", name, actual, "ok")
+  print("adopt: %s stored at %s" % (name, dest))
+  print("  sha256 %s, %s bytes" % (actual, format(size, ",")))
+  print("  expected log lines: DXVK: %s | Build: %s" % (args.expect_dxvk, args.expect_build))
+  return EXIT_OK
+
+
+# ---------------------------------------------------------------------------
+# use, native and conf (the author runs these; they write the game folder)
+# ---------------------------------------------------------------------------
+
+def finish(ctx, notes=()):
+  for note in notes:
+    print("NOTE: %s" % note)
+  print()
+  print_status(ctx, heading="Current state (dry run, nothing changed):" if ctx.dry_run else None)
+  return EXIT_OK
 
 
 def cmd_use(ctx, args):
-  raise NotImplementedError("use")
+  manifest = load_manifest(ctx)
+  name = args.name
+  entry = manifest["dlls"].get(name)
+  if entry is None:
+    known = ", ".join(sorted(manifest["dlls"])) or "none yet, adopt one first"
+    raise Refusal("unknown DLL name %r; known names: %s" % (name, known))
+  notes = require_game_ready(ctx)
+  current = inspect_file(ctx.game_dll, manifest, "dlls")
+  if current.state == "unmanaged":
+    raise Refusal("the d3d9.dll in the game folder is not in the manifest (%s); not replacing it. "
+                  "Move it away yourself, or adopt it first if it is a build worth keeping"
+                  % describe_unmanaged(current))
+  src = manifest_source(ctx, entry, "DLL " + name)
+  if current.state == "managed" and current.sha256 == entry["sha256"]:
+    print("d3d9.dll is already %s; nothing to do." % name)
+    log_action(ctx, "use", name, entry["sha256"], "noop: already active")
+  elif ctx.dry_run:
+    action = "replace the managed %s with %s" % (current.name, name) if current.state == "managed" else "install %s" % name
+    print("DRY RUN: would %s: copy %s to %s (sha256 %s). Nothing was changed."
+          % (action, src, ctx.game_dll, entry["sha256"]))
+  else:
+    copy_verified(src, ctx.game_dll, entry["sha256"], current.sha256)
+    log_action(ctx, "use", name, entry["sha256"], "ok")
+    print("d3d9.dll is now %s." % name)
+  return finish(ctx, notes)
 
 
 def cmd_native(ctx, args):
-  raise NotImplementedError("native")
+  manifest = load_manifest(ctx, required=False)
+  notes = require_game_ready(ctx)
+  current = inspect_file(ctx.game_dll, manifest, "dlls")
+  if current.state == "unmanaged":
+    raise Refusal("the d3d9.dll in the game folder is not in the manifest (%s); not deleting it"
+                  % describe_unmanaged(current))
+  if current.state == "absent":
+    print("There is no d3d9.dll in the game folder; already native.")
+    log_action(ctx, "native", None, None, "noop: already native")
+  elif ctx.dry_run:
+    print("DRY RUN: would remove the managed %s (sha256 %s) from %s. Nothing was changed."
+          % (current.name, current.sha256, ctx.game_dll))
+  else:
+    ctx.game_dll.unlink()
+    if ctx.game_dll.exists():
+      raise Refusal("%s is still there after the delete" % ctx.game_dll)
+    log_action(ctx, "native", current.name, current.sha256, "ok: removed")
+    print("Removed the managed d3d9.dll (%s); the next launch is native Direct3D 9." % current.name)
+  return finish(ctx, notes)
 
 
 def cmd_conf(ctx, args):
-  raise NotImplementedError("conf")
+  which = args.which
+  manifest = load_manifest(ctx, required=(which != "none"))
+  notes = require_game_ready(ctx)
+  current = inspect_file(ctx.game_conf, manifest, "confs")
+  if current.state == "unmanaged":
+    raise Refusal("the dxvk.conf in the game folder is not in the manifest (%s); not touching it. "
+                  "Move it away yourself first" % describe_unmanaged(current))
+  if which == "none":
+    if current.state == "absent":
+      print("There is no dxvk.conf in the game folder; nothing to remove.")
+      log_action(ctx, "conf", "none", None, "noop: already absent")
+    elif ctx.dry_run:
+      print("DRY RUN: would remove the managed conf %s (sha256 %s) from %s. Nothing was changed."
+            % (current.name, current.sha256, ctx.game_conf))
+    else:
+      ctx.game_conf.unlink()
+      if ctx.game_conf.exists():
+        raise Refusal("%s is still there after the delete" % ctx.game_conf)
+      log_action(ctx, "conf", "none", current.sha256, "ok: removed")
+      print("Removed the managed dxvk.conf (%s)." % current.name)
+    return finish(ctx, notes)
+  entry = manifest["confs"].get(which)
+  if entry is None:
+    raise Refusal("conf %s is not in the manifest; run `swap_dll.py init`" % which)
+  src = manifest_source(ctx, entry, "conf " + which)
+  if current.state == "managed" and current.sha256 == entry["sha256"]:
+    print("dxvk.conf is already conf %s; nothing to do." % which)
+    log_action(ctx, "conf", which, entry["sha256"], "noop: already active")
+  elif ctx.dry_run:
+    print("DRY RUN: would copy %s to %s (sha256 %s). Nothing was changed." % (src, ctx.game_conf, entry["sha256"]))
+  else:
+    copy_verified(src, ctx.game_conf, entry["sha256"], current.sha256)
+    log_action(ctx, "conf", which, entry["sha256"], "ok")
+    print("dxvk.conf is now conf %s." % which)
+  return finish(ctx, notes)
 
 
 COMMANDS = {
@@ -435,6 +860,26 @@ def t_init_is_idempotent_and_never_overwrites_a_conf():
     expect(code == 2 and "REFUSED" in err, "init refuses a changed template: " + why(code, out, err))
     expect(manifest_path.read_bytes() == first, "the refused init left the manifest alone")
     expect((fx.data / "builds" / "conf" / "B.conf").read_bytes() == stored, "the stored conf was not overwritten")
+    # A lost copy is restored from the unchanged template, never from a changed one.
+    lost = fx.data / "builds" / "conf" / "B.conf"
+    lost.unlink()
+    code, out, err = fx.run(["init"])
+    expect(code == 2 and not lost.exists(), "init will not recreate a lost conf from a changed template: " + why(code, out, err))
+    (fx.conf_src / "B.conf").write_bytes(b"# B\nd3d9.samplerAnisotropy = 16\n")
+    code, out, err = fx.run(["init"])
+    expect(code == 0 and lost.read_bytes() == stored, "init restores a lost conf copy from the unchanged template: " + why(code, out, err))
+    expect(manifest_path.read_bytes() == first, "restoring the copy left the manifest alone")
+
+
+def t_init_refuses_a_stray_conf_it_did_not_write():
+  with Fixture() as fx:
+    stray = fx.data / "builds" / "conf" / "B.conf"
+    stray.parent.mkdir(parents=True)
+    stray.write_bytes(b"# not from the template\n")
+    code, out, err = fx.run(["init"])
+    expect(code == 2 and "already exists" in err, "init refuses a conf it did not write: " + why(code, out, err))
+    expect(stray.read_bytes() == b"# not from the template\n", "the stray conf was left alone")
+    expect(not (fx.data / "builds" / "manifest.json").exists(), "the refused init wrote no manifest")
 
 
 def t_adopt_rules():
@@ -645,6 +1090,12 @@ def t_dry_run_changes_nothing():
     expect(code == 0 and "DRY RUN" in out, "a dry-run adopt prints the plan: " + why(code, out, err))
     code, out, err = fx.run(["use", "second-build", "--dry-run"])
     expect(code == 0 and "DRY RUN" in out, "--dry-run is also accepted after the subcommand: " + why(code, out, err))
+    # A running game is the one guard that closing the game fixes, so a preview still shows the plan.
+    fx.processes = {"swtor.exe"}
+    for argv in (["use", "second-build"], ["conf", "C"], ["native"], ["conf", "none"]):
+      code, out, err = fx.run(argv, dry_run=True)
+      expect(code == 0 and "DRY RUN" in out and "would be refused right now" in out and "still running" in out,
+             "a dry-run %s still previews while the game runs: %s" % (argv, why(code, out, err)))
     expect(fx.snapshot() == before, "the game folder is unchanged")
     expect(log.read_bytes() == log_before and manifest_path.read_bytes() == manifest_before, "log and manifest are unchanged")
     expect("third" not in fx.manifest()["dlls"] and not (fx.data / "builds" / "third").exists(), "nothing was adopted")
