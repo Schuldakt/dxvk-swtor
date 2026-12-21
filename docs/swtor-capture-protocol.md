@@ -317,6 +317,8 @@ The cards above are kept as written. Where this section differs, this section ap
 
 ## 8. Baseline session plan
 
+**Deferred 2026-12-20 (author).** The author deferred the nine-session baseline set (sections 8 and 9) and went on to the stock builds and feature work. The set was not run. It remains the procedure to follow when it is run, and it is needed before the first feature milestone has a before-number. See `.planning/phases/01-baseline-and-stock-build/evidence/go-no-go.md`.
+
 Nine sessions as a Latin square, one game launch per session (D-02 and RESEARCH Pattern 3). Between sessions the author reruns the swap commands in the row. At the start of every session run `python -I tools/swtor/swap_dll.py status` and check that the marker file `D:\dxvk-logs\renderdoc.on` is absent (the probe DLL is never used for timed runs; only `official-3.2.1` is).
 
 For every session (amended 2026-12-20: on the first DXVK launch of each day, also run the elevated layer check of section 2.1; expected output is the single `d3d9.dll` line): launch with `tools\swtor\launch-measure.cmd` (A included, for identical conditions; it sets the log level and clears the HUD, but it does not disable layers, see section 2.1); at each spot in the fixed order fleet, dummy, foliage, hold a 60 s dwell before pressing F11 (it absorbs streaming and the cold shader cache after a swap, RESEARCH Pitfall 6), then capture 60 s; note the visible Fleet crowd and take the reference screenshot; then exit and run the ingest command in the row.
@@ -348,6 +350,8 @@ Stills are taken in B and C in sessions s09 (B) and s07 (C), and the strafing cl
 - one Fleet still in session s08 (A) to compare against B and C for missing geometry (RESEARCH Pitfall 14: stock 3.2.1 rejects four vertex shaders on this machine).
 
 Naming, under `D:\dxvk-swtor-data\evidence\phase01\`: `screenshots\<cfg>_<ui|floor|foliage>_<session>.png` and `clips\<cfg>_floor-strafe_<session>.<ext>`.
+
+**Whole-session recording (added 2026-12-20, author's proposal).** Instead of only standing at a spot for 60 s, the author can record a whole play session, so the data covers a wide variety of places and situations. It is for finding and characterising stutter (Phase 2): where spikes occur, how often, and under which conditions, including the planets with few players and many NPCs. It cannot be used to compare two builds, because no two sessions cover the same scenes, crowds or load, so a difference between them cannot be separated from run-to-run noise. Build-to-build comparison still needs a short repeatable segment at a fixed spot, as in section 8.
 
 ## 10. Smoke test
 
