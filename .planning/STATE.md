@@ -22,7 +22,7 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 
 Phase: 02 (Smooth Keys-Off Base (M0)) — not started; Phase 01 complete with four accepted overrides
 Plan: Phase 01 closed 7 of 7 (01-05 and 01-07 as deferred by the author); Phase 02 not planned yet
-Status: Phase 01 verified with overrides; next is the rebase onto v3.2.1, then Phase 02 discuss
+Status: Phase 01 verified with overrides; branch rebuilt on v3.2.1; next is Phase 02 discuss
 Last activity: 2026-12-20 — Phase 01 verification found gaps; the author accepted four overrides (baseline, Fleet comparison, debug-build launch, go decision without numbers) and chose to continue
 
 Progress: [██████████] 100%
@@ -80,7 +80,7 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-- Rebase `swtor` onto the 3.2.1 tag (83247ae0) before Phase 2's first code change; replace `29706d6e` with a switch-only commit; confirm FORK-PLAN.md's tracked status. Author consent given 2026-12-20 for the rebase and the force-push to `origin/swtor`: "You have my consent for the rebase onto the tag and the force-push to origin/swtor". The force-push consent covers this rebase only.
+- Done 2026-12-20: `swtor` rebuilt on the `v3.2.1` tag (83247ae0) and force-pushed to `origin/swtor` with the author's consent. Source now differs from 3.2.1 by 8 lines in `src/dxvk/dxvk_instance.cpp` (the RenderDoc marker-file switch); the 11 later upstream commits and the whole-file reformat are gone; FORK-PLAN.md stays tracked in its own commit. The old history is kept locally as branch `swtor-pre-rebase` (not pushed); commit hashes quoted in Phase 1 summaries refer to that branch. The WSL build clone must re-fetch before the next build.
 - Add whole-session recording to Phase 2 planning (STUT-01).
 
 ### Blockers/Concerns
