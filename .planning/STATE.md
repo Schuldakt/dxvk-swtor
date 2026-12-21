@@ -2,11 +2,11 @@
 foundry_state_version: 1.0
 status: Ready to execute
 progress:
-  [████░░░░░░] 43%
+  [██████░░░░] 57%
   completed_phases: 0
   total_plans: 7
-  completed_plans: 3
-  percent: 43
+  completed_plans: 4
+  percent: 57
 ---
 
 # Project State
@@ -21,17 +21,17 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 ## Current Position
 
 Phase: 01 (Baseline and Stock Build) — EXECUTING
-Plan: 4 of 7 (01-01, 01-02 and 01-03 complete)
+Plan: 5 of 7 (01-01 to 01-04 complete; 01-05 is gated on the author's answers, smoke result FAIL)
 Status: Ready to execute
-Last activity: 2026-12-20 — Plan 01-03 complete; BASE-01 gate PASS
+Last activity: 2026-12-20 — Plan 01-04 complete; protocol written, smoke test FAIL (cap found, first pair mislabelled)
 
-Progress: [████░░░░░░] 43%
+Progress: [██████░░░░] 57%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 3
+- Total plans completed: 4
 - Average duration: -
 - Total execution time: 0.0 hours
 
@@ -68,6 +68,10 @@ Recent decisions affecting current work:
 - [01-03]: BASE-01 was met on a probe build (v3.2.1 release commit plus an 8-line RenderDoc marker-file switch, manifest `probe-renderdoc-v3.2.1`), not the official DLL, on the author's direction. Departs from D-05, D-06 route order and D-01 toolchain-after-go.
 - [01-03]: WSL toolchain is installed (MinGW GCC 13 posix, Meson 1.10.1, Ninja 1.13.2, glslang, hwdata); clone at `~/dxvk-swtor-build` has a local annotated `v3.2.1` tag. Plan 01-06 reuses or resets it knowingly.
 - [01-03]: Open: `MinFrameTime = 4.9999999e-003` (200 fps cap) must come off before timed captures; manifest `expect_log.Build` says gcc 13.2.0 but the probe logs 13.0.0 (fix in 01-06); Very High applying is unproven; scene was a burner character, not Fleet.
+- [01-04]: Author accepted capped measurement ("Also accept the capped measurement."): the game holds about 178 fps whatever `MinFrameTime` says. D-10 is rewritten in protocol section 4.1; averages at the ceiling are reported as "at ceiling" and A/B/C are compared on P1 and percentiles.
+- [01-04]: AA INI mapping corrected by the author: Off 0, Medium 2, High 3, Very High 4 (supersedes the 01-03 line). B and C use High, `AntiAliasingLevel = 3`, 4 samples.
+- [01-04]: B and C use the `official-3.2.1` DLL, not the probe build (author: "okay I will use the original one then").
+- [01-04]: Smoke result FAIL (`evidence/smoke-test.md`): first pair taken on the wrong DLLs (procedure error, files kept), DXVK P1 106.8 does not match the script's 130.1, layer module listing not run. 01-05 waits for the author's answers; spot-card D-12 deviations and open items are in protocol section 7.4.
 
 ### Pending Todos
 

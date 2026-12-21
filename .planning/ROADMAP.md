@@ -37,7 +37,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 4. Following a written procedure, the author builds `x64/d3d9.dll` (release and `debugoptimized`) from this tree in WSL2 with MinGW-w64 posix, swaps it with the official DLL in the game folder, and the log shows which one loaded.
 5. A Fleet capture on the self-built unmodified DLL falls within measured noise of configuration B, and a written rebase checklist exists.
 
-**Plans**: 7 plans, 3/7 executed (measurement half 01-01 to 01-05, build half 01-06 to 01-07 after a "go")
+**Plans**: 7 plans, 4/7 executed (measurement half 01-01 to 01-05, build half 01-06 to 01-07 after a "go")
 
 Plans:
 **Wave 1**
@@ -48,7 +48,7 @@ Plans:
 - [x] 01-03-PLAN.md — Author's RenderDoc AA sweep, premise table and D-08 verdict, BASE-01 gate decision
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 01-04-PLAN.md — Capture protocol (settings, spot cards, Latin-square sessions, BASE-04 shot list) and smoke test
+- [x] 01-04-PLAN.md — Capture protocol (settings, spot cards, Latin-square sessions, BASE-04 shot list) and smoke test
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 01-05-PLAN.md — Nine baseline sessions and stills, analysis and environment records, go/no-go and branch-base decision
@@ -175,7 +175,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase                                   | Plans Complete | Status      | Completed |
 | --------------------------------------- | -------------- | ----------- | --------- |
-| 1. Baseline and Stock Build             | 3/7            | In Progress | -         |
+| 1. Baseline and Stock Build             | 4/7            | In Progress | -         |
 | 2. Smooth Keys-Off Base (M0)            | 0/3            | Not started | -         |
 | 3. Frame Map and Alpha-to-Coverage (M1) | 0/3            | Not started | -         |
 | 4. Scene-Only Supersampling (M2)        | 0/3            | Not started | -         |
