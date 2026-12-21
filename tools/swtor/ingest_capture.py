@@ -163,12 +163,19 @@ def cmd_session(args):
     if not os.path.isfile(log_path):
       raise Refusal("DXVK log not found: %s" % log_path)
     log_mtime = os.path.getmtime(log_path)
+    # DXVK writes its log at startup, so a good log is older than its captures.
+    # The fixed point is when the active DLL was put in place: a log or a
+    # capture from before that belongs to an earlier launch on another DLL.
+    dll_mtime = os.path.getmtime(os.path.join(args.game_dir, "d3d9.dll"))
+    iso = lambda t: datetime.datetime.fromtimestamp(t).isoformat(timespec="seconds")
+    if log_mtime < dll_mtime:
+      raise Refusal("stale log: %s is from %s, older than the installed d3d9.dll at %s" % (
+          log_path, iso(log_mtime), iso(dll_mtime)))
     if picked:
       earliest = min(os.path.getmtime(p) for p in picked)
-      if log_mtime < earliest:
-        raise Refusal("stale log: %s is from %s, older than the earliest capture at %s" % (
-            log_path, datetime.datetime.fromtimestamp(log_mtime).isoformat(timespec="seconds"),
-            datetime.datetime.fromtimestamp(earliest).isoformat(timespec="seconds")))
+      if earliest < dll_mtime:
+        raise Refusal("stale capture: earliest capture at %s is older than the installed d3d9.dll at %s" % (
+            iso(earliest), iso(dll_mtime)))
     log_info = parse_log(log_path)
 
   runs = {}
@@ -317,9 +324,16 @@ def selftest():
     check("nothing moved", len(os.listdir(inbox)) == 2)
     check("no session folder", not os.path.isdir(os.path.join(ev, "sessions")))
     _cap(os.path.join(inbox, "CapFrameX-swtor.exe-2.json"), ms, mtime=t0 + 2)
+    dll_path = os.path.join(gd, "d3d9.dll")
+    os.utime(dll_path, (t0 - 100, t0 - 100))
     os.utime(log, (t0 - 500, t0 - 500))
     refuses("stale log", mk(), "stale log")
-    os.utime(log, (t0 + 500, t0 + 500))
+    # a startup log older than its captures is the normal case and must pass the check
+    os.utime(dll_path, (t0 + 1, t0 + 1))
+    os.utime(log, (t0 + 2, t0 + 2))
+    refuses("stale capture", mk(), "stale capture")
+    os.utime(dll_path, (t0 - 100, t0 - 100))
+    os.utime(log, (t0 - 50, t0 - 50))
 
     # bad process name
     _cap(os.path.join(inbox, "CapFrameX-other.json"), ms, process="notepad.exe", mtime=t0 - 10)
@@ -368,6 +382,7 @@ def selftest():
     # premise session: no spots
     with open(os.path.join(gd, "d3d9.dll"), "wb") as f:
       f.write(dll_bytes)
+    os.utime(os.path.join(gd, "d3d9.dll"), (t0 - 100, t0 - 100))
     n_before = len(os.listdir(cd))
     cmd_session(mk(id="s04", spots=""))
     sp = [d for d in os.listdir(os.path.join(ev, "sessions")) if d.endswith("_s04_B")][0]
