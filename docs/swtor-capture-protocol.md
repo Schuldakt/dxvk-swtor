@@ -128,18 +128,20 @@ Three configurations, all at 3440x1440 and 180 Hz (D-02, D-03):
 | Config | DLL | dxvk.conf | In-game AA | Driver profile |
 | ------ | --- | --------- | ---------- | -------------- |
 | A | native Direct3D 9 (`swap_dll.py native`) | none (`conf none`) | Off (`AntiAliasingLevel = 0`) | 4x MSAA and 16x AF forced in Profile Inspector |
-| B | official 3.2.1 (`use official-3.2.1`) | B (`d3d9.samplerAnisotropy = 16`) | High (`AntiAliasingLevel = 2`, 4 samples) | same profile, no override applies under DXVK |
-| C | official 3.2.1 | C (B plus `d3d9.forceSampleRateShading = True`) | High (`AntiAliasingLevel = 2`, 4 samples) | same profile |
+| B | official 3.2.1 (`use official-3.2.1`) | B (`d3d9.samplerAnisotropy = 16`) | High (`AntiAliasingLevel = 3`, 4 samples) | same profile, no override applies under DXVK |
+| C | official 3.2.1 | C (B plus `d3d9.forceSampleRateShading = True`) | High (`AntiAliasingLevel = 3`, 4 samples) | same profile |
 
-AA level for B and C: High (INI AntiAliasingLevel = 2, samples = 4). This is copied from `evidence/base01-msaa-premise.md` (BASE-01 gate: PASS; D-11). The menu mapping is the author's: 0 Off, 1 Medium, 2 High, 3 Very High. Very High showed the same 4 samples and was not shown to differ from High, so High is used.
+AA level for B and C: High (INI AntiAliasingLevel = 3, samples = 4). This is copied from `evidence/base01-msaa-premise.md` (BASE-01 gate: PASS; D-11). The menu mapping is the author's, corrected on 2026-12-20: Off 0, Medium 2, High 3, Very High 4. Very High showed the same 4 samples and was not shown to differ from High, so High is used.
+
+Superseded (kept for the record): the author's earlier statement on 2026-12-20, "0 = Off, 1 = Medium, 2 = High, and 3 = Very High", which this repo first wrote down as High = 2. The author then wrote: "Okay I was mistaken with my numbers for the ini file. Off = 0, Medium = 2, High = 3, Very High = 4." The smoke capture `smoke-b2` has `AntiAliasingLevel = 3` in its INI copy while the author reports High, which agrees with the corrected mapping. The premise table's Medium, High and Very High INI values were corrected in `evidence/base01-msaa-premise.md`; the sample counts there are unaffected.
 
 Every setting below is identical in all sessions. Values are the keys of `client_settings.ini` as read from the BASE-01 copy (`evidence/client_settings/base01-aa-all.ini`); the author changes only what the table marks "change". The same character, gear and power plan are used in every session.
 
 | Setting (FORK-PLAN row) | INI key | Value | Note |
 | ----------------------- | ------- | ----- | ---- |
-| Anti Aliasing | `AntiAliasingLevel` | A: 0 (Off). B and C: 2 (High) | change per config. A's 4x comes from the driver profile (D-11). |
+| Anti Aliasing | `AntiAliasingLevel` | A: 0 (Off). B and C: 3 (High) | change per config. A's 4x comes from the driver profile (D-11). |
 | Vertical Sync | not in the INI | Off | change if needed; record by menu screenshot (RESEARCH Pitfall 12). Also off in the driver profile and in DXVK (D-10). |
-| Frame Rate | `MinFrameTime` | must read `0` (unlimited) | change. It reads `4.9999999e-003` today, a 200 fps cap, which breaks D-10. Set the menu limiter to unlimited and read the INI copy after each launch. |
+| Frame Rate | `MinFrameTime` | whatever the game writes: `4.9999999e-003` after login (smoke-a2, smoke-b2), `0` in the first smoke pair | not changeable in practice; see section 4.1. Read the INI copy after each launch and record the value. |
 | Full Screen Exclusive mode | `FullScreen`, `D3DFullScreen` | `FullScreen = true`, `D3DFullScreen = false` | borderless for A, B and C; DXVK logs `Windowed: true`. FORK-PLAN's "test both modes" is left to STUT-02 in Phase 2. |
 | Resolution, Refresh Rate | `Width`, `Height`, `RefreshRate` | 3440, 1440, 180 | |
 | Texture Quality | `TextureQuality` | 0 as read; the menu must show the highest option | confirm in the menu that 0 is the highest, and change if not. |
@@ -158,6 +160,19 @@ Every setting below is identical in all sessions. Values are the keys of `client
 
 FORK-PLAN rows with no INI key (Visible Character Limit, Grass and Tree quality, Character Level of Detail) stay at whatever they are today; the author notes them once at the smoke test and does not change them afterwards. The INI copy ingested after each launch is the proof of the values.
 
+### 4.1 Frame cap (D-10 rewritten for capped measurement)
+
+D-10 asked for uncapped runs. The smoke test showed that is not reachable. The author's words (2026-12-20): "The engine has a built-in cap of 200 and you cannot uncap it." and then "Also accept the capped measurement."
+
+What the four smoke captures show: the median frame time is 5.61 to 5.64 ms (about 178 fps) in all four, with `MinFrameTime = 0` (first pair) and `4.9999999e-003` (second pair) alike, native and DXVK alike; fewer than 3% of frames are under 4.9 ms. So the INI value did not change the ceiling, and the effective ceiling is about 178 fps, not 200. Which limiter sets it (the engine, or G-Sync with a driver-side limit at the 180 Hz refresh) is not known. The Profile Inspector backup has `Vertical Sync` forced off and `FRL Low Latency` at 0 (see `evidence/smoke-test.md`), so the driver profile itself carries no frame limiter.
+
+Rules for the baseline:
+
+- Every session is a capped measurement. The average of a run that sits at the ceiling is reported as "at ceiling", not as a result, and A, B and C are compared on P1 and the frame-time percentiles, not on the average.
+- V-Sync stays off in the game, the driver profile and DXVK. G-Sync is ON (author); that state is written into the environment record.
+- A session whose INI copy shows `MinFrameTime` other than `0` or `4.9999999e-003` is discarded and repeated.
+- This is a deviation from D-10 that the author accepted in these words; it is not a waiver of anything else.
+
 ## 5. CapFrameX settings
 
 | Setting | Value |
@@ -175,53 +190,67 @@ Check with `python -I tools/swtor/env_record.py --check-capframex`. 1% low is de
 ## 6. Driver profile
 
 - The Profile Inspector SWTOR profile is unchanged across A, B and C. 4x MSAA and 16x AF in the profile are what make A; under DXVK the Direct3D 9 AA override does not apply, so the same profile is inert for B and C.
-- No frame limiter, no forced V-Sync, no low-latency override in the profile or the NVIDIA control panel (D-10). G-Sync/VRR stays in the author's normal state and is written into the environment record (`--gsync`).
+- No frame limiter, no forced V-Sync, no low-latency override in the profile or the NVIDIA control panel (D-10; the engine's own cap is covered in section 4.1). The smoke-test `.nip` search found Vertical Sync forced off, `FRL Low Latency` 0, `Maximum pre-rendered frames` 1 and `Power management mode` 1: see `evidence/smoke-test.md`. G-Sync/VRR stays in the author's normal state and is written into the environment record (`--gsync`).
 - Back up the profile once with the game closed: `nvidiaProfileInspector.exe -exportCustomized` (the exe is under `%LOCALAPPDATA%\Microsoft\WinGet\Packages\Orbmu2k.nvidiaProfileInspector_Microsoft.Winget.Source_8wekyb3d8bbwe\`). It writes a timestamped `.nip` next to the exe; move it to `D:\dxvk-swtor-data\evidence\phase01\nip\`. The `.nip` stays in the data root and is never committed.
 
 ## 7. Spot cards
 
-Every capture uses one of three fixed spots, the same in every session (D-12). Each is a fixed pose held still for 60 s, except the dummy, which is a written rotation. The author's burner character may not reach the places FORK-PLAN names (the Fleet main ring, an operations training dummy, Alderaan). Where a D-12 requirement cannot be met, write it under Deviation on the card. The author decides on it; nobody else waives it.
+Every capture uses one of three fixed spots, the same in every session (D-12). Each is a fixed pose held still for 60 s, except the dummy, which is a written rotation. The author's burner character may not reach the places FORK-PLAN names (the Fleet main ring, an operations training dummy, Alderaan). Where a D-12 requirement cannot be met, it is written under Deviation on the card. The author decides on it; nobody else waives it.
 
 D-12 targets: `fleet` is the Fleet main ring with its crowd noted; `dummy` is an operations training dummy, not a mob pull; `foliage` is an open-world area with foliage over at least half the view (Alderaan is the suggestion).
+
+Filled from the author's smoke-test report of 2026-12-20, in the author's words where quoted. Where the author gave no value the field reads "not provided (author, 2026-12-20)" and the item is listed in section 7.4. The deviations are recorded for the author to confirm; none is waived here.
 
 ### 7.1 Card `fleet`
 
 | Field | Value |
 | ----- | ----- |
-| Location | TO FILL (author, smoke test) |
-| How to get there | TO FILL (author, smoke test) |
-| Pose | TO FILL (author, smoke test): coordinates if the game shows them, else the reference screenshot file name |
-| Camera | TO FILL (author, smoke test): heading; zoom is zoomed out to the limit |
+| Location | Fleet. The author wrote "Fleet: 4751,4699". Which Fleet (faction) and which part of it was not provided (author, 2026-12-20). |
+| How to get there | not provided (author, 2026-12-20) |
+| Pose | Coordinates 4751, 4699, as the author wrote them (axis order and where the game shows them not stated). No reference screenshot. |
+| Camera | Heading: "No camera heading available." Zoom: not provided (author, 2026-12-20); the protocol default is zoomed out to the limit. |
 | Duration | 60 s still, after a 60 s dwell |
-| Reflective floor (for BASE-04) | TO FILL (author, smoke test): name the floor and where it is in view |
-| Notes | TO FILL (author, smoke test): visible crowd is noted per session; UI on |
-| Deviation from D-12 | TO FILL (author, smoke test): "none" or what cannot be met |
+| Reflective floor (for BASE-04) | "Same as Fleet": the floor in view at the Fleet pose above. Which floor and where it is in view was not provided (author, 2026-12-20). |
+| Notes | visible crowd is noted per session (the smoke notes said "~N"; the count was not provided (author, 2026-12-20)); UI on |
+| Deviation from D-12 (for the author to confirm) | No camera heading and no reference screenshot, so the pose is a coordinate pair only. Whether it is the Fleet main ring was not stated. |
 
 ### 7.2 Card `dummy`
 
 | Field | Value |
 | ----- | ----- |
-| Location | TO FILL (author, smoke test): which operations training dummy and where |
-| How to get there | TO FILL (author, smoke test) |
-| Pose | TO FILL (author, smoke test) |
-| Camera | TO FILL (author, smoke test): heading and zoom |
+| Location | "Fleet - Ziost Shadow; Bridge Deck; Location: 1302,-4251" (the Ziost Shadow ship on Fleet, its bridge deck). |
+| How to get there | not provided (author, 2026-12-20) |
+| Pose | Coordinates 1302, -4251. No reference screenshot. |
+| Camera | not provided (author, 2026-12-20); no heading was reported. |
 | Duration | 60 s of the rotation below after a 60 s dwell |
-| Rotation | TO FILL (author, smoke test): ordered ability list repeated at a fixed cadence for 60 s, same character and gear |
-| Target | an operations training dummy, not a mob pull. The author fills in which dummy and where, not what kind of target. |
-| Notes | TO FILL (author, smoke test) |
-| Deviation from D-12 | TO FILL (author, smoke test): "none" or what cannot be met |
+| Rotation | The author's key sequence, exactly as given: `0, Shift + 1, 2, 4, 3, 5, 6, 6, 7, 6, Shift + 2, 2, 6, 6, 3`. Same character and gear every session. Cadence between keys: not provided (author, 2026-12-20). The leading `0` is not explained (a key press, or a facing of 0 for "Rotation: 0"); the author confirms. |
+| Target | an operations training dummy, not a mob pull. The author called it "Training Dummy"; which kind of dummy it is was not provided (author, 2026-12-20). |
+| Notes | not provided (author, 2026-12-20) |
+| Deviation from D-12 (for the author to confirm) | The dummy's type was not stated; no camera heading, no reference screenshot; rotation cadence not given, so it is not yet repeatable to a fixed cadence. |
 
 ### 7.3 Card `foliage`
 
 | Field | Value |
 | ----- | ----- |
-| Location | TO FILL (author, smoke test): Alderaan is the suggestion; foliage must cover at least half the view |
-| How to get there | TO FILL (author, smoke test) |
-| Pose | TO FILL (author, smoke test) |
-| Camera | TO FILL (author, smoke test): heading, zoomed out to the limit |
+| Location | "Fleet - Ziost Shadow; Museum; Location: 1829,-3816" (inside the Ziost Shadow ship, the museum). |
+| How to get there | not provided (author, 2026-12-20) |
+| Pose | Coordinates 1829, -3816. No reference screenshot. |
+| Camera | not provided (author, 2026-12-20); no heading was reported. |
 | Duration | 60 s still, after a 60 s dwell |
-| Notes | TO FILL (author, smoke test) |
-| Deviation from D-12 | TO FILL (author, smoke test): "none" or what cannot be met |
+| Notes | not provided (author, 2026-12-20). Whether foliage covers at least half the view was not stated. |
+| Deviation from D-12 (for the author to confirm) | This spot is indoors on Fleet. D-12 and the roadmap's success criterion name an open-world foliage area (Alderaan is the suggestion). The alpha-to-coverage work in Phase 3 targets foliage alpha-test draws, and the museum may not give a fair test of them. No camera heading, no reference screenshot. |
+
+### 7.4 Open items on the spot cards
+
+Each is "not provided (author, 2026-12-20)" unless noted. The author supplies them before session s01, or says they are not needed.
+
+- Camera heading and reference screenshot for all three spots.
+- Camera zoom for all three spots.
+- Route to each spot.
+- Fleet: which Fleet and whether the pose is the main ring; the crowd size (the smoke notes say "~N").
+- Reflective floor: which floor it is and where it is in view (the author said "same as Fleet").
+- Dummy: its type, the cadence of the rotation, and the meaning of the leading `0`.
+- Foliage: whether the museum is acceptable in place of an open-world area; foliage coverage of the view.
 
 ## 8. Baseline session plan
 
@@ -243,7 +272,7 @@ For every session: launch with `tools\swtor\launch-measure.cmd` (A included, for
 
 All swap commands are `python -I tools/swtor/swap_dll.py <command>` run by the author (D-19). Config A also needs the in-game AA set to Off, and B and C to High, before the launch.
 
-**Discard and repeat rules.** Repeat the spot (and, if the session cannot be continued, the session) when: a capture is under 59.5 s; the game crashes or disconnects; an outside hitch hits the capture (a patch download, an alt-tab, a notification, a streaming stall at a loading screen); CapFrameX shows a process other than `swtor.exe`; the INI copy shows `MinFrameTime` other than 0; or any overlay or layer was on. Mark the discarded capture in the ingest note; do not delete it.
+**Discard and repeat rules.** Repeat the spot (and, if the session cannot be continued, the session) when: a capture is under 59.5 s; the game crashes or disconnects; an outside hitch hits the capture (a patch download, an alt-tab, a notification, a streaming stall at a loading screen); CapFrameX shows a process other than `swtor.exe`; the INI copy shows `MinFrameTime` other than `0` or `4.9999999e-003` (section 4.1); or any overlay or layer was on. Mark the discarded capture in the ingest note; do not delete it.
 
 **Extra runs.** If the analysis calls a spot inconclusive, add runs for that spot as s10 onward, with the same order rules and the same swap commands.
 
@@ -277,6 +306,8 @@ Checklist (author):
 tasklist /m cfx_osd_vklayer.dll /fi "imagename eq swtor.exe"
 Get-Process swtor | ForEach-Object { $_.Modules } | Where-Object ModuleName -match 'd3d9|cfx_osd|graphics-hook|renderdoc' | Select-Object ModuleName, FileName
 ```
+
+Smoke-test outcome, 2026-12-20: see `evidence/smoke-test.md`. The author reported "INFO: No tasks are running which match the specified criteria" for both launches. That line is `tasklist` output; PowerShell cannot print it, so the second (module listing) check counts as not run. `tasklist` prints the same line when the module is absent and when no `swtor.exe` matches the filter, so the check should be repeated with the module listing as well. Run the PowerShell line separately and paste its table.
 
 `d3d9` must appear in the module list in both launches: for A it is the system `d3d9.dll`, for B the DXVK one from the game folder. `cfx_osd`, `graphics-hook` and `renderdoc` must not appear.
 

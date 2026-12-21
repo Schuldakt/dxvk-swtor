@@ -1,0 +1,263 @@
+{
+  "set": "smoke",
+  "machine": {
+    "gpu": "NVIDIA GeForce RTX 4080",
+    "driver": "621.47",
+    "compute_cap": "8.9",
+    "generation": "Ada",
+    "windows": "Windows-11-10.0.26300-SP0",
+    "layers": [
+      {
+        "hive": "HKLM",
+        "manifest": "C:\\ProgramData\\obs-studio-hook\\obs-vulkan64.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKLM",
+        "manifest": "C:\\Program Files (x86)\\Steam\\SteamOverlayVulkanLayer64.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKLM",
+        "manifest": "C:\\Program Files (x86)\\Steam\\SteamFossilizeVulkanLayer64.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKLM",
+        "manifest": "C:\\Program Files\\CapFrameX\\vulkan\\cfx_osd_vklayer.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKLM",
+        "manifest": "C:\\Program Files\\RenderDoc\\renderdoc.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKLM (32-bit view)",
+        "manifest": "C:\\ProgramData\\obs-studio-hook\\obs-vulkan32.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKLM (32-bit view)",
+        "manifest": "C:\\Program Files (x86)\\Steam\\SteamOverlayVulkanLayer.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKLM (32-bit view)",
+        "manifest": "C:\\Program Files (x86)\\Steam\\SteamFossilizeVulkanLayer.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKLM (32-bit view)",
+        "manifest": "C:\\Program Files\\CapFrameX\\vulkan\\x86\\cfx_osd_vklayer.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKLM (32-bit view)",
+        "manifest": "C:\\Program Files\\RenderDoc\\x86\\renderdoc.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKCU",
+        "manifest": "C:\\ProgramData\\obs-studio-hook\\we-obs-vulkan64.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKCU",
+        "manifest": "C:\\ProgramData\\obs-studio-hook\\we-obs-vulkan32.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKCU (32-bit view)",
+        "manifest": "C:\\ProgramData\\obs-studio-hook\\we-obs-vulkan64.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKCU (32-bit view)",
+        "manifest": "C:\\ProgramData\\obs-studio-hook\\we-obs-vulkan32.json",
+        "enabled": true
+      }
+    ],
+    "gpu_preferences": [
+      [
+        "DirectXUserGlobalSettings",
+        "VRROptimizeEnable=0;"
+      ],
+      [
+        "d:\\star wars - the old republic\\swtor\\retailclient\\swtor.exe",
+        "GpuPreference=2;"
+      ]
+    ],
+    "persistent_env": [
+      "VK_SDK_PATH=C:\\VulkanSDK\\1.4.350.0"
+    ]
+  },
+  "gsync": "G-Sync ON; Maximum Performance (author, 2026-12-20; the author did not say whether this is the Windows power plan or the NVIDIA power management mode)",
+  "nip": {
+    "path": "D:/dxvk-swtor-data/evidence/phase01/nip/swtor.nip",
+    "sha256": "1892f78d95ef78da9abe123dc3d1b52a259ae14694c8b86969d6fa82aefd57ca"
+  },
+  "capframex_info": {
+    "AppVersion": "1.9.3.2",
+    "Id": "99553124-b3a3-4c8f-a018-a08e39770d88",
+    "Processor": "AMD Ryzen 7 9800X3D",
+    "GameName": "Star Wars: The Old Republic",
+    "ProcessName": "swtor.exe",
+    "CreationDate": "2026-12-21T02:03:33.4073721Z",
+    "DeviceName": "DESKTOP-E0P4JGU",
+    "Motherboard": "ASUS ROG STRIX X870-F GAMING WIFI",
+    "OS": "Microsoft Windows 11 Pro Build 26300",
+    "SystemRam": "64GB (2x32GB) 6000MT/s",
+    "GPUDriverVersion": "621.47",
+    "GPU": "NVIDIA GeForce RTX 4080",
+    "ApiInfo": "unknown",
+    "ResizableBar": "Enabled",
+    "WinGameMode": "Enabled",
+    "HAGS": "Enabled",
+    "PresentationMode": "Windowed or Borderless",
+    "ResolutionInfo": ""
+  },
+  "capframex_file": "A_fleet_r01__CapFrameX-swtor.exe-2026-12-20T190333.json",
+  "sessions": [
+    {
+      "folder": "20261220_smoke-a2_A",
+      "cfg": "A",
+      "d3d9_dll": null,
+      "d3d9_dll_sha256": null,
+      "dxvk_conf": null,
+      "captures": [
+        "A_fleet_r02__CapFrameX-swtor.exe-2026-12-20T194336.json"
+      ],
+      "log": null,
+      "log_text": "native D3D9, no DXVK log",
+      "ini": {
+        "AntiAliasingLevel": "0",
+        "MinFrameTime": "4.9999999e-003",
+        "FullScreen": "true",
+        "D3DFullScreen": "false",
+        "ShadowMapResolution": "2048",
+        "ShadowMapNumCascades": "8",
+        "Height": "1440",
+        "NativeHeight": "3055",
+        "NativeWidth": "5431",
+        "Width": "3440"
+      },
+      "limiter": "LIMITER ACTIVE (200 fps cap)"
+    },
+    {
+      "folder": "20261220_smoke-a_A",
+      "cfg": "A",
+      "d3d9_dll": null,
+      "d3d9_dll_sha256": null,
+      "dxvk_conf": null,
+      "captures": [
+        "A_fleet_r01__CapFrameX-swtor.exe-2026-12-20T190333.json"
+      ],
+      "log": null,
+      "log_text": "native D3D9, no DXVK log",
+      "ini": {
+        "AntiAliasingLevel": "0",
+        "MinFrameTime": "0",
+        "FullScreen": "true",
+        "D3DFullScreen": "false",
+        "ShadowMapResolution": "2048",
+        "ShadowMapNumCascades": "8",
+        "Height": "1440",
+        "NativeHeight": "3055",
+        "NativeWidth": "5431",
+        "Width": "3440"
+      },
+      "limiter": "no limiter"
+    },
+    {
+      "folder": "20261220_smoke-b2_B",
+      "cfg": "B",
+      "d3d9_dll": "official-3.2.1",
+      "d3d9_dll_sha256": "4dfa75535232d7197e20d03a04e4929883d0c8090338cd3d6a9d611d9bedb3db",
+      "dxvk_conf": "B",
+      "captures": [
+        "B_fleet_r02__CapFrameX-swtor.exe-2026-12-20T194737.json"
+      ],
+      "log": {
+        "dxvk": "3.2.1",
+        "build": "x86_64 gcc 16.2.0",
+        "game": "swtor.exe",
+        "binding_model": "Descriptor heap",
+        "windowed": null,
+        "cache_line": "Cache: 1920 shaders (26.7 MB)",
+        "found_config": true,
+        "effective_config": [
+          "d3d9.samplerAnisotropy = 16"
+        ],
+        "swapchain": [
+          "Format:          VK_FORMAT_B8G8R8A8_UNORM",
+          "Color space:     VK_COLOR_SPACE_SRGB_NONLINEAR_KHR",
+          "Present mode:    VK_PRESENT_MODE_IMMEDIATE_KHR (dynamic: yes)",
+          "Buffer size:     3440x1440",
+          "Image count:     3",
+          "Timing:          yes (relative)"
+        ],
+        "vs_const_errors": 4,
+        "err_lines": 4
+      },
+      "ini": {
+        "AntiAliasingLevel": "3",
+        "MinFrameTime": "4.9999999e-003",
+        "FullScreen": "true",
+        "D3DFullScreen": "false",
+        "ShadowMapResolution": "2048",
+        "ShadowMapNumCascades": "8",
+        "Height": "1440",
+        "NativeHeight": "3055",
+        "NativeWidth": "5431",
+        "Width": "3440"
+      },
+      "limiter": "LIMITER ACTIVE (200 fps cap)"
+    },
+    {
+      "folder": "20261220_smoke-b_B",
+      "cfg": "B",
+      "d3d9_dll": "probe-renderdoc-v3.2.1",
+      "d3d9_dll_sha256": "d6ad73fd8a5e62b128e9efc243075e6b84b41106b239905325c02bea6667fb8d",
+      "dxvk_conf": "B",
+      "captures": [
+        "B_fleet_r01__CapFrameX-swtor.exe-2026-12-20T190828.json"
+      ],
+      "log": {
+        "dxvk": "v3.2.1-1-g5f44cb22",
+        "build": "x86_64 gcc 13.0.0",
+        "game": "swtor.exe",
+        "binding_model": "Descriptor heap",
+        "windowed": null,
+        "cache_line": "Cache: 1920 shaders (26.7 MB)",
+        "found_config": true,
+        "effective_config": [
+          "d3d9.samplerAnisotropy = 16"
+        ],
+        "swapchain": [
+          "Format:          VK_FORMAT_B8G8R8A8_UNORM",
+          "Color space:     VK_COLOR_SPACE_SRGB_NONLINEAR_KHR",
+          "Present mode:    VK_PRESENT_MODE_IMMEDIATE_KHR (dynamic: yes)",
+          "Buffer size:     3440x1440",
+          "Image count:     3",
+          "Timing:          yes (relative)"
+        ],
+        "vs_const_errors": 4,
+        "err_lines": 4
+      },
+      "ini": {
+        "AntiAliasingLevel": "0",
+        "MinFrameTime": "0",
+        "FullScreen": "true",
+        "D3DFullScreen": "false",
+        "ShadowMapResolution": "2048",
+        "ShadowMapNumCascades": "8",
+        "Height": "1440",
+        "NativeHeight": "3055",
+        "NativeWidth": "5431",
+        "Width": "3440"
+      },
+      "limiter": "no limiter"
+    }
+  ]
+}
