@@ -35,6 +35,14 @@ namespace dxvk {
 
     m_options = DxvkOptions(m_config);
 
+#ifdef _WIN32
+    // Lets RenderDoc's Vulkan layer load when the launcher does not pass
+    // the environment through to the game process.
+    if (env::getEnvVar("SWTOR_DOC") == "1"
+     || GetFileAttributesW(L"D:\\dxvk-logs\\renderdoc.on") != INVALID_FILE_ATTRIBUTES)
+      SetEnvironmentVariableW(L"ENABLE_VULKAN_RENDERDOC_CAPTURE", L"1");
+#endif
+
     // Load Vulkan library
     if (!initVulkanLoader(args))
       throw DxvkError("Failed to load vulkan-1 library.");
