@@ -1,6 +1,6 @@
 # SWTOR capture protocol
 
-This is the written procedure behind every baseline and milestone comparison of the SWTOR DXVK fork: where files live, how a measurement session is run, and how the BASE-01 premise check is done. It is reused at every milestone (QA-02), so each step is written to be repeated, not read once. Every "3.0" in FORK-PLAN.md means DXVK 3.2.1 (D-03). Sections 1 to 3 come from plan 01-01; later plans append sections 4 and onward.
+This is the written procedure behind every baseline and milestone comparison of the SWTOR DXVK fork: where files live, how a measurement session is run, and how the BASE-01 premise check is done. It is reused at every milestone (QA-02), so each step is written to be repeated, not read once. Every "3.0" in FORK-PLAN.md means DXVK 3.2.1 (D-03). Sections 1 to 3 come from plans 01-01 and 01-03; sections 4 to 10 come from plan 01-04.
 
 ## 1. Folders and tools
 
@@ -120,3 +120,164 @@ No official statement on replacement `d3d9.dll` files for SWTOR was found in res
 ToS acknowledgement (author): ACKNOWLEDGED
 
 Author's words: "tos acknowledged: the devs are aware of such tools being used. People actively post about them on the forums with no repurcussions" (2026-12-20)
+
+## 4. Fixed in-game settings
+
+Three configurations, all at 3440x1440 and 180 Hz (D-02, D-03):
+
+| Config | DLL | dxvk.conf | In-game AA | Driver profile |
+| ------ | --- | --------- | ---------- | -------------- |
+| A | native Direct3D 9 (`swap_dll.py native`) | none (`conf none`) | Off (`AntiAliasingLevel = 0`) | 4x MSAA and 16x AF forced in Profile Inspector |
+| B | official 3.2.1 (`use official-3.2.1`) | B (`d3d9.samplerAnisotropy = 16`) | High (`AntiAliasingLevel = 2`, 4 samples) | same profile, no override applies under DXVK |
+| C | official 3.2.1 | C (B plus `d3d9.forceSampleRateShading = True`) | High (`AntiAliasingLevel = 2`, 4 samples) | same profile |
+
+AA level for B and C: High (INI AntiAliasingLevel = 2, samples = 4). This is copied from `evidence/base01-msaa-premise.md` (BASE-01 gate: PASS; D-11). The menu mapping is the author's: 0 Off, 1 Medium, 2 High, 3 Very High. Very High showed the same 4 samples and was not shown to differ from High, so High is used.
+
+Every setting below is identical in all sessions. Values are the keys of `client_settings.ini` as read from the BASE-01 copy (`evidence/client_settings/base01-aa-all.ini`); the author changes only what the table marks "change". The same character, gear and power plan are used in every session.
+
+| Setting (FORK-PLAN row) | INI key | Value | Note |
+| ----------------------- | ------- | ----- | ---- |
+| Anti Aliasing | `AntiAliasingLevel` | A: 0 (Off). B and C: 2 (High) | change per config. A's 4x comes from the driver profile (D-11). |
+| Vertical Sync | not in the INI | Off | change if needed; record by menu screenshot (RESEARCH Pitfall 12). Also off in the driver profile and in DXVK (D-10). |
+| Frame Rate | `MinFrameTime` | must read `0` (unlimited) | change. It reads `4.9999999e-003` today, a 200 fps cap, which breaks D-10. Set the menu limiter to unlimited and read the INI copy after each launch. |
+| Full Screen Exclusive mode | `FullScreen`, `D3DFullScreen` | `FullScreen = true`, `D3DFullScreen = false` | borderless for A, B and C; DXVK logs `Windowed: true`. FORK-PLAN's "test both modes" is left to STUT-02 in Phase 2. |
+| Resolution, Refresh Rate | `Width`, `Height`, `RefreshRate` | 3440, 1440, 180 | |
+| Texture Quality | `TextureQuality` | 0 as read; the menu must show the highest option | confirm in the menu that 0 is the highest, and change if not. |
+| Texture Anisotropy | `TextureAnisotropy` | 1 as read | overridden by `d3d9.samplerAnisotropy = 16` in B and C; 16x comes from the driver in A. |
+| Shader Complexity | `ShaderSet` | 9 as read | |
+| Bloom | `EnableBloom` | false as read | FORK-PLAN says on; the author's current value stands for all sessions and is recorded. |
+| Enhanced Shadows / SSAO | `EnableSSAO`, `doShadows`, `doBlobShadows` | true, true, true as read | |
+| Shadow Map Cascades, Resolution | `ShadowMapNumCascades`, `ShadowMapResolution` | 8, 2048 as read | |
+| Depth Of Field | `AllowDepthOfField` | true as read | |
+| Character Texture Atlasing | `AtlasQuality` | 0 as read | |
+| Plant density | `PlantDensity` | 100 as read | |
+| Mesh LOD, graphics quality, draw distance | `MeshLODQuality`, `GraphicsQuality`, `DYDDrawDistancePreset`, `FarClipScale` | 1, 6, 3, 3.9371195 as read | |
+| Dynamic lights | `DynamicLightsLimit` | 16 as read | |
+| Colorblind | not in the INI | Off | |
+| DXVK HUD | none | off: `DXVK_HUD` unset and no `dxvk.hud` line in any conf | |
+
+FORK-PLAN rows with no INI key (Visible Character Limit, Grass and Tree quality, Character Level of Detail) stay at whatever they are today; the author notes them once at the smoke test and does not change them afterwards. The INI copy ingested after each launch is the proof of the values.
+
+## 5. CapFrameX settings
+
+| Setting | Value |
+| ------- | ----- |
+| `CaptureTime` | 60 (seconds; it is 20 by default) |
+| `CaptureDelay` | 0 |
+| Capture hotkey | F11 |
+| Capture folder | `D:\dxvk-swtor-data\evidence\phase01\captures\inbox` |
+| Overlay | off (`IsOverlayActive = false`, toggle Alt+O); it is on today and must be switched off before timed runs |
+| `UseDisplayChangeMetrics` | off, so metrics use `MsBetweenPresents`, which the analysis script reproduces |
+| Process | the process shown in CapFrameX must be `swtor.exe`, not `launcher.exe` |
+
+Check with `python -I tools/swtor/env_record.py --check-capframex`. 1% low is defined as P1 (D-09): the frame rate that 99% of frames beat, the figure CapFrameX displays as P1, reproduced by `analyze_captures.py`. Use one capture tool only; no other overlay or capture software runs at the same time.
+
+## 6. Driver profile
+
+- The Profile Inspector SWTOR profile is unchanged across A, B and C. 4x MSAA and 16x AF in the profile are what make A; under DXVK the Direct3D 9 AA override does not apply, so the same profile is inert for B and C.
+- No frame limiter, no forced V-Sync, no low-latency override in the profile or the NVIDIA control panel (D-10). G-Sync/VRR stays in the author's normal state and is written into the environment record (`--gsync`).
+- Back up the profile once with the game closed: `nvidiaProfileInspector.exe -exportCustomized` (the exe is under `%LOCALAPPDATA%\Microsoft\WinGet\Packages\Orbmu2k.nvidiaProfileInspector_Microsoft.Winget.Source_8wekyb3d8bbwe\`). It writes a timestamped `.nip` next to the exe; move it to `D:\dxvk-swtor-data\evidence\phase01\nip\`. The `.nip` stays in the data root and is never committed.
+
+## 7. Spot cards
+
+Every capture uses one of three fixed spots, the same in every session (D-12). Each is a fixed pose held still for 60 s, except the dummy, which is a written rotation. The author's burner character may not reach the places FORK-PLAN names (the Fleet main ring, an operations training dummy, Alderaan). Where a D-12 requirement cannot be met, write it under Deviation on the card. The author decides on it; nobody else waives it.
+
+D-12 targets: `fleet` is the Fleet main ring with its crowd noted; `dummy` is an operations training dummy, not a mob pull; `foliage` is an open-world area with foliage over at least half the view (Alderaan is the suggestion).
+
+### 7.1 Card `fleet`
+
+| Field | Value |
+| ----- | ----- |
+| Location | TO FILL (author, smoke test) |
+| How to get there | TO FILL (author, smoke test) |
+| Pose | TO FILL (author, smoke test): coordinates if the game shows them, else the reference screenshot file name |
+| Camera | TO FILL (author, smoke test): heading; zoom is zoomed out to the limit |
+| Duration | 60 s still, after a 60 s dwell |
+| Reflective floor (for BASE-04) | TO FILL (author, smoke test): name the floor and where it is in view |
+| Notes | TO FILL (author, smoke test): visible crowd is noted per session; UI on |
+| Deviation from D-12 | TO FILL (author, smoke test): "none" or what cannot be met |
+
+### 7.2 Card `dummy`
+
+| Field | Value |
+| ----- | ----- |
+| Location | TO FILL (author, smoke test): which operations training dummy and where |
+| How to get there | TO FILL (author, smoke test) |
+| Pose | TO FILL (author, smoke test) |
+| Camera | TO FILL (author, smoke test): heading and zoom |
+| Duration | 60 s of the rotation below after a 60 s dwell |
+| Rotation | TO FILL (author, smoke test): ordered ability list repeated at a fixed cadence for 60 s, same character and gear |
+| Target | an operations training dummy, not a mob pull. The author fills in which dummy and where, not what kind of target. |
+| Notes | TO FILL (author, smoke test) |
+| Deviation from D-12 | TO FILL (author, smoke test): "none" or what cannot be met |
+
+### 7.3 Card `foliage`
+
+| Field | Value |
+| ----- | ----- |
+| Location | TO FILL (author, smoke test): Alderaan is the suggestion; foliage must cover at least half the view |
+| How to get there | TO FILL (author, smoke test) |
+| Pose | TO FILL (author, smoke test) |
+| Camera | TO FILL (author, smoke test): heading, zoomed out to the limit |
+| Duration | 60 s still, after a 60 s dwell |
+| Notes | TO FILL (author, smoke test) |
+| Deviation from D-12 | TO FILL (author, smoke test): "none" or what cannot be met |
+
+## 8. Baseline session plan
+
+Nine sessions as a Latin square, one game launch per session (D-02 and RESEARCH Pattern 3). Between sessions the author reruns the swap commands in the row. At the start of every session run `python -I tools/swtor/swap_dll.py status` and check that the marker file `D:\dxvk-logs\renderdoc.on` is absent (the probe DLL is never used for timed runs; only `official-3.2.1` is).
+
+For every session: launch with `tools\swtor\launch-measure.cmd` (A included, for identical conditions); at each spot in the fixed order fleet, dummy, foliage, hold a 60 s dwell before pressing F11 (it absorbs streaming and the cold shader cache after a swap, RESEARCH Pitfall 6), then capture 60 s; note the visible Fleet crowd and take the reference screenshot; then exit and run the ingest command in the row.
+
+| Session | Round | Config | Swap commands | Ingest command (after exiting the game) |
+| ------- | ----- | ------ | ------------- | --------------------------------------- |
+| s01 | 1 | A | `python -I tools/swtor/swap_dll.py native` and `python -I tools/swtor/swap_dll.py conf none` | `python -I tools/swtor/ingest_capture.py session --id s01 --cfg A --set baseline --round 1 --spots fleet,dummy,foliage --note "fleet crowd ~N; ..."` |
+| s02 | 1 | B | `use official-3.2.1` and `conf B` | `python -I tools/swtor/ingest_capture.py session --id s02 --cfg B --set baseline --round 1 --spots fleet,dummy,foliage --note "fleet crowd ~N; ..."` |
+| s03 | 1 | C | `use official-3.2.1` and `conf C` | `python -I tools/swtor/ingest_capture.py session --id s03 --cfg C --set baseline --round 1 --spots fleet,dummy,foliage --note "fleet crowd ~N; ..."` |
+| s04 | 2 | B | `use official-3.2.1` and `conf B` | `python -I tools/swtor/ingest_capture.py session --id s04 --cfg B --set baseline --round 2 --spots fleet,dummy,foliage --note "fleet crowd ~N; ..."` |
+| s05 | 2 | C | `use official-3.2.1` and `conf C` | `python -I tools/swtor/ingest_capture.py session --id s05 --cfg C --set baseline --round 2 --spots fleet,dummy,foliage --note "fleet crowd ~N; ..."` |
+| s06 | 2 | A | `native` and `conf none` | `python -I tools/swtor/ingest_capture.py session --id s06 --cfg A --set baseline --round 2 --spots fleet,dummy,foliage --note "fleet crowd ~N; ..."` |
+| s07 | 3 | C | `use official-3.2.1` and `conf C` | `python -I tools/swtor/ingest_capture.py session --id s07 --cfg C --set baseline --round 3 --spots fleet,dummy,foliage --note "fleet crowd ~N; ..."` |
+| s08 | 3 | A | `native` and `conf none` | `python -I tools/swtor/ingest_capture.py session --id s08 --cfg A --set baseline --round 3 --spots fleet,dummy,foliage --note "fleet crowd ~N; ..."` |
+| s09 | 3 | B | `use official-3.2.1` and `conf B` | `python -I tools/swtor/ingest_capture.py session --id s09 --cfg B --set baseline --round 3 --spots fleet,dummy,foliage --note "fleet crowd ~N; ..."` |
+
+All swap commands are `python -I tools/swtor/swap_dll.py <command>` run by the author (D-19). Config A also needs the in-game AA set to Off, and B and C to High, before the launch.
+
+**Discard and repeat rules.** Repeat the spot (and, if the session cannot be continued, the session) when: a capture is under 59.5 s; the game crashes or disconnects; an outside hitch hits the capture (a patch download, an alt-tab, a notification, a streaming stall at a loading screen); CapFrameX shows a process other than `swtor.exe`; the INI copy shows `MinFrameTime` other than 0; or any overlay or layer was on. Mark the discarded capture in the ingest note; do not delete it.
+
+**Extra runs.** If the analysis calls a spot inconclusive, add runs for that spot as s10 onward, with the same order rules and the same swap commands.
+
+## 9. BASE-04 visual evidence (D-16)
+
+Stills are taken in B and C in sessions s09 (B) and s07 (C), and the strafing clip in each, always after the spot's own 60 s capture has finished so they never touch a timed capture:
+
+- UI text at the Fleet pose, the reflective floor (the one named on the `fleet` card), and foliage at the foliage pose;
+- one short strafing clip across the reflective floor, with whatever tool the author already has (no OBS requirements revived);
+- one Fleet still in session s08 (A) to compare against B and C for missing geometry (RESEARCH Pitfall 14: stock 3.2.1 rejects four vertex shaders on this machine).
+
+Naming, under `D:\dxvk-swtor-data\evidence\phase01\`: `screenshots\<cfg>_<ui|floor|foliage>_<session>.png` and `clips\<cfg>_floor-strafe_<session>.<ext>`.
+
+## 10. Smoke test
+
+Two launches before the nine sessions: smoke-a (native, config A) and smoke-b (DXVK, config B). They prove that CapFrameX captures `swtor.exe` in both, that the analysis script matches CapFrameX, that no limiter is active, and that no third-party layer is loaded into the DXVK run.
+
+Checklist (author):
+
+- [ ] CapFrameX set per section 5; `python -I tools/swtor/env_record.py --check-capframex` passes.
+- [ ] In game, per section 4: limiter unlimited (`MinFrameTime = 0`), V-Sync off, AA per config. Profile Inspector profile per section 6 (no limiter, no V-Sync, no low-latency).
+- [ ] Game closed: back up the profile with `-exportCustomized` into `D:\dxvk-swtor-data\evidence\phase01\nip\` (section 6).
+- [ ] smoke-a: `swap_dll.py native`, `swap_dll.py conf none`, check `D:\dxvk-logs\renderdoc.on` is absent, close the launcher, launch `tools\swtor\launch-measure.cmd`, AA Off, go to the Fleet pose, wait 60 s, F11, 60 s capture. While still in game run the layer checks below. Exit, then `python -I tools/swtor/ingest_capture.py session --id smoke-a --cfg A --set smoke --spots fleet --note "fleet crowd ~N"`.
+- [ ] smoke-b: `swap_dll.py use official-3.2.1`, `swap_dll.py conf B`, AA High, the same steps, then `python -I tools/swtor/ingest_capture.py session --id smoke-b --cfg B --set smoke --spots fleet --note "fleet crowd ~N"`.
+- [ ] Visit the dummy and foliage spots in either launch and fill the three cards in section 7, including any Deviation.
+- [ ] Report: CapFrameX Analysis average and P1 for both captures, the output of both layer checks for each launch, the spot-card details, the G-Sync/VRR state and the power plan.
+
+**Layer checks (run while the game is running, in cmd or PowerShell; Git Bash rewrites the slash options).**
+
+```text
+tasklist /m cfx_osd_vklayer.dll /fi "imagename eq swtor.exe"
+Get-Process swtor | ForEach-Object { $_.Modules } | Where-Object ModuleName -match 'd3d9|cfx_osd|graphics-hook|renderdoc' | Select-Object ModuleName, FileName
+```
+
+`d3d9` must appear in the module list in both launches: for A it is the system `d3d9.dll`, for B the DXVK one from the game folder. `cfx_osd`, `graphics-hook` and `renderdoc` must not appear.
+
+**What `launch-measure.cmd` proves, and what it does not.** The wrapper sets `DISABLE_CAPFRAMEX_VULKAN_LAYER=1` and `DISABLE_VULKAN_OBS_CAPTURE=1`, but the SWTOR launcher did not pass `ENABLE_VULKAN_RENDERDOC_CAPTURE` through to `swtor.exe` in the BASE-01 sweep. It is therefore unverified whether these two variables reach the game. Running the wrapper is not proof that the layers are off. The two layer checks above are the only proof. If either check shows a layer module in `swtor.exe`, use this fallback, which does not rely on the environment: close OBS fully (including its virtual camera and game-capture hook), close or exit the CapFrameX overlay (Alt+O and no overlay-based capture) and disable the tool's Vulkan layer in its own settings where it has such a switch, then relaunch and check again. This fallback is also unverified until the smoke test runs it. What is known about CapFrameX: its capture service reads present events through PresentMon, which may run out of process. Whether the capture itself needs the `cfx_osd_vklayer` layer is not known. If captures work with the layer absent, say so in the report; if captures fail without it, report that instead and do not decide it here. If a layer cannot be removed, note "layers ON" in the environment record for every run.
