@@ -63,6 +63,8 @@ Median frame time is 5.61 to 5.64 ms (about 178 fps) in all four captures, with 
 
 Smoke result: FAIL
 
+Author acceptance (2026-12-20): "I accept the smoke test". The author accepted the smoke test as passed for the purpose of starting the baseline sessions. The verdict line above is kept as the result of the plan's own checks.
+
 ## Amendments of 2026-12-20 (author's answers after plan 01-04)
 
 The sections above are kept as written. Where they state the opposite of what follows, the text here supersedes them.

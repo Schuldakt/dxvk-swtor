@@ -94,6 +94,8 @@ Expected output: one line, `d3d9.dll` from `...\swtor\retailclient\`. Any `graph
 Session-start rule: run the elevated check once per day of sessions, on the first DXVK launch of that day. Write the result in the first ingest note of the day.
 
 Open question for the author (asked at the plan 01-05 checkpoint, not answered yet): whether CapFrameX still records with its layer disabled. The smoke captures taken before the fix had the layer loaded, so they do not answer it.
+
+Answered by the author (2026-12-20): "CapFrameX still records with its overlay layer disabled."
 - Never copy `launcher.settings` (it holds the login name) or `*_PlayerGUIState.ini` (character names are in the file names) anywhere, and never commit them.
 
 ## 3. BASE-01 premise sweep
