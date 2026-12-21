@@ -10,10 +10,10 @@
 ### Baseline (BASE)
 
 - [x] **BASE-01**: Author can state, from evidence, which render targets SWTOR creates as multisampled under each in-game Anti Aliasing level on stock DXVK 3.2.1 _(author capture; hard gate — if none are multisampled, M1 and M2 are re-planned)_
-- [ ] **BASE-02**: Author has a recorded test environment for every capture set: NVIDIA driver version, GPU generation, the descriptor path DXVK logs, a backup of the Profile Inspector profile, and a copy of `client_settings.ini`
-- [ ] **BASE-03**: Author has 60-second frame-time captures at three fixed spots (Fleet main ring, an open-world foliage area, one combat pull) in configurations A (native DX9 + forced 4x MSAA), B (stock DXVK 3.2.1 + in-game AA + 16x AF) and C (B + `d3d9.forceSampleRateShading`), with at least three interleaved runs each, one capture tool and one 1%-low definition _(author capture)_
-- [ ] **BASE-04**: Author has configuration C screenshots of UI text, a reflective floor, and foliage _(author capture)_
-- [ ] **BASE-05**: Author makes a recorded go/no-go decision from the baseline numbers before any feature code is written _(author decision checkpoint, not an automatic rule)_
+- [ ] **BASE-02** _(deferred by the author 2026-12-20, 01-05)_: Author has a recorded test environment for every capture set: NVIDIA driver version, GPU generation, the descriptor path DXVK logs, a backup of the Profile Inspector profile, and a copy of `client_settings.ini`
+- [ ] **BASE-03** _(deferred by the author 2026-12-20, 01-05)_: Author has 60-second frame-time captures at three fixed spots (Fleet main ring, an open-world foliage area, one combat pull) in configurations A (native DX9 + forced 4x MSAA), B (stock DXVK 3.2.1 + in-game AA + 16x AF) and C (B + `d3d9.forceSampleRateShading`), with at least three interleaved runs each, one capture tool and one 1%-low definition _(author capture)_
+- [ ] **BASE-04** _(deferred by the author 2026-12-20, 01-05)_: Author has configuration C screenshots of UI text, a reflective floor, and foliage _(author capture)_
+- [x] **BASE-05**: Author makes a recorded go/no-go decision from the baseline numbers before any feature code is written _(author decision checkpoint, not an automatic rule)_
 
 ### Toolchain (BUILD)
 
@@ -128,10 +128,10 @@ Which phases cover which requirements. Filled in during roadmap creation.
 | Requirement | Phase   | Status  |
 | ----------- | ------- | ------- |
 | BASE-01     | Phase 1 | Complete (met on the probe build, 01-03) |
-| BASE-02     | Phase 1 | Pending |
-| BASE-03     | Phase 1 | Pending |
-| BASE-04     | Phase 1 | Pending |
-| BASE-05     | Phase 1 | Pending |
+| BASE-02     | Phase 1 | Deferred 2026-12-20 (author) |
+| BASE-03     | Phase 1 | Deferred 2026-12-20 (author) |
+| BASE-04     | Phase 1 | Deferred 2026-12-20 (author) |
+| BASE-05     | Phase 1 | Complete (go recorded with the baseline deferred, 01-05) |
 | BUILD-01    | Phase 1 | Pending |
 | BUILD-02    | Phase 1 | Pending |
 | BUILD-03    | Phase 1 | Pending |

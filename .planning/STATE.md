@@ -2,11 +2,11 @@
 foundry_state_version: 1.0
 status: Ready to execute
 progress:
-  [██████░░░░] 57%
+  [███████░░░] 71%
   completed_phases: 0
   total_plans: 7
-  completed_plans: 4
-  percent: 57
+  completed_plans: 5
+  percent: 71
 ---
 
 # Project State
@@ -21,17 +21,17 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 ## Current Position
 
 Phase: 01 (Baseline and Stock Build) — EXECUTING
-Plan: 5 of 7 (01-01 to 01-04 complete; 01-05 is gated on the author's answers, smoke result FAIL)
+Plan: 6 of 7 next (01-01 to 01-04 complete; 01-05 closed as deferred by the author; 01-06 next)
 Status: Ready to execute
-Last activity: 2026-12-20 — Plan 01-04 complete; protocol written, smoke test FAIL (cap found, first pair mislabelled)
+Last activity: 2026-12-20 — Plan 01-05 closed as deferred by the author: go call recorded, baseline not run, base choice move-to-tag
 
-Progress: [██████░░░░] 57%
+Progress: [███████░░░] 71%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 4
+- Total plans completed: 5
 - Average duration: -
 - Total execution time: 0.0 hours
 
@@ -72,15 +72,20 @@ Recent decisions affecting current work:
 - [01-04]: AA INI mapping corrected by the author: Off 0, Medium 2, High 3, Very High 4 (supersedes the 01-03 line). B and C use High, `AntiAliasingLevel = 3`, 4 samples.
 - [01-04]: B and C use the `official-3.2.1` DLL, not the probe build (author: "okay I will use the original one then").
 - [01-04]: Smoke result FAIL (`evidence/smoke-test.md`): first pair taken on the wrong DLLs (procedure error, files kept), DXVK P1 106.8 does not match the script's 130.1, layer module listing not run. 01-05 waits for the author's answers; spot-card D-12 deviations and open items are in protocol section 7.4.
+- [01-05]: Go with the baseline deferred (author, 2026-12-20): "At this point I want to keep going with our improvements and new implementations. I can always test for these things later." The Phase 0 gate (no feature code before the measured baseline) was set aside by the author. Record: `evidence/go-no-go.md`, `Decision (author): GO WITH CONDITIONS`. No A/B/C numbers exist; the only timed data is the Fleet smoke pair.
+- [01-05]: Fork base `move-to-tag` (author): rebase onto 83247ae0 before Phase 2's first code change; `29706d6e` is replaced by a commit carrying only the RenderDoc marker-file switch; a force-push to `origin/swtor` needs separate consent.
+- [01-05]: Whole-session recordings are added to Phase 2's stutter diagnosis, alongside short repeatable captures for build-to-build comparison (author's proposal). Stability problems occur on planets with few players and many NPCs (author).
 
 ### Pending Todos
 
-None yet.
+- Rebase `swtor` onto the 3.2.1 tag (83247ae0) before Phase 2's first code change; replace `29706d6e` with a switch-only commit; confirm FORK-PLAN.md's tracked status; ask the author before any force-push.
+- Revise plan 01-07: keep BUILD-04 log identification only; the BUILD-02 Fleet comparison needs the baseline's pooled noise and is deferred.
+- Add whole-session recording to Phase 2 planning (STUT-01).
 
 ### Blockers/Concerns
 
 - [Phase 1]: BASE-01 gate passed (01-03, author, 2026-12-20), on a probe build; see decisions.
-- [Phase 1]: BASE-05 go/no-go is an author decision. No fork code until it is recorded.
+- [Phase 1]: BASE-05 go call recorded 2026-12-20 with the baseline deferred; the project has no before-number and no noise figure until the baseline is run.
 - [Phase 1]: GPU generation is unrecorded. On a 50-series card, descriptor heaps are force-disabled in this tree, and the baseline must record the descriptor path.
 - [Phase 1]: Build traps: empty submodules, CRLF `.sh` files, missing `hwdata`, no local version tag.
 - [Phase 3]: Tooling unknowns: RenderDoc attach through the launcher, and whether RenderDoc 1.45 handles `VK_EXT_descriptor_heap`.
@@ -89,10 +94,12 @@ None yet.
 
 | Category | Item | Status | Deferred At |
 | -------- | ---- | ------ | ----------- |
-| _(none)_ |      |        |             |
+| Baseline | Nine-session A/B/C set (BASE-02, BASE-03, BASE-04); protocol sections 8 and 9 | Deferred by the author; capture before the first feature milestone needs a before-number | 2026-12-20 (01-05) |
+| Verification | BUILD-02 Fleet comparison of self-built against official 3.2.1 (needs baseline pooled noise) | Deferred with the baseline | 2026-12-20 (01-05) |
+| Measurement | Exclusive fullscreen versus borderless comparison | Deferred to STUT-02 (Phase 2) | 2026-12-20 (01-05) |
 
 ## Session Continuity
 
 Last session: 2026-12-20
-Stopped at: Completed 01-03-PLAN.md
-Resume file: .planning/phases/01-baseline-and-stock-build/01-04-PLAN.md
+Stopped at: Closed 01-05-PLAN.md as deferred by the author
+Resume file: .planning/phases/01-baseline-and-stock-build/01-06-PLAN.md
