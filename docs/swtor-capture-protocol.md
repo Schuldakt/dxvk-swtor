@@ -48,7 +48,52 @@ Rules for every game launch, DXVK or native.
 - `DXVK_HUD` stays off for every measurement run. A diagnosis run with the HUD on is labelled as such and never enters a results table.
 - Check that the layers are off once the game runs: `tasklist /m cfx_osd_vklayer.dll /fi "imagename eq swtor.exe"` must report no match. Run it in cmd or PowerShell; Git Bash rewrites the slash options unless `MSYS_NO_PATHCONV=1` is set.
 - After every launch, exit the game and run the ingest command, because the next launch truncates `swtor_d3d9.log`: `python -I tools/swtor/ingest_capture.py session --id <ID> --cfg <A|B|C|Bs|R> [--round N] [--spots fleet,dummy,foliage] [--note TEXT]`. Plan 01-02 builds it. It copies `swtor_d3d9.log` and `client_settings.ini` into `D:\dxvk-swtor-data\evidence\phase01\sessions\<date>_<ID>_<cfg>\`.
+- Amended 2026-12-20 (section 2.1): the two bullets above on `launch-measure.cmd` switching the layers off, and on the `tasklist` check, are superseded. Layers are controlled by the registry fix in section 2.1 and proven by the elevated module check there, once per day of sessions.
 - Never compare a RenderDoc run, a run with a Vulkan layer loaded, or a cold-cache run with a normal run. Swapping the DLL changes the DXVK version string, which discards the shared shader cache, so the first launch after a swap is cold.
+
+### 2.1 Vulkan layers: findings, fix and daily check (amended 2026-12-20)
+
+Findings, from the author's reports of 2026-12-20:
+
+- (a) Listing the modules of `swtor.exe` from a non-elevated shell returns nothing at all. The orchestrator's own `tasklist /m d3d9.dll` and `/m vulkan-1.dll` found no match while the game was rendering through DXVK. So every non-elevated layer check made so far, the smoke test's included, proved nothing. The check must run from an elevated PowerShell.
+- (b) Before the fix, OBS's `graphics-hook64.dll` and CapFrameX's `cfx_osd_vklayer.dll` were loaded in DXVK runs. They never load on native DX9. So every DXVK capture taken before the fix, smoke `B_fleet_r02` included, carried two modules that configuration A did not.
+- (c) `launch-measure.cmd` does not disable the layers, because the launcher does not pass the environment on to `swtor.exe`. Its `DISABLE_*` variables are harmless but are not the control. (It still sets `DXVK_LOG_LEVEL=info` and clears `DXVK_HUD` for the processes that do inherit them.)
+- (d) The fix, applied by the author from an elevated PowerShell: the registry values under `HKLM:\SOFTWARE\Khronos\Vulkan\ImplicitLayers` and `HKCU:\SOFTWARE\Khronos\Vulkan\ImplicitLayers` whose names match `obs-vulkan64|cfx_osd_vklayer` are set to 1 (the Vulkan loader skips a registered layer whose value is non-zero). It covers `obs-vulkan64.json`, `cfx_osd_vklayer.json` and Wallpaper Engine's `we-obs-vulkan64.json`.
+- (e) After the fix the elevated check lists only `d3d9.dll` from the game folder (author: "Okay we only get the d3d9.dll from the game folder now.").
+
+The author's output before the fix, on a DXVK launch, from an elevated PowerShell:
+
+```text
+d3d9.dll             D:\Star Wars - The Old Republic\swtor\retailclient\d3d9.dll
+graphics-hook64.dll  C:\ProgramData\obs-studio-hook\graphics-hook64.dll
+cfx_osd_vklayer.dll  C:\Program Files\CapFrameX\vulkan\cfx_osd_vklayer.dll
+```
+
+The three command blocks below were written by the repo from the author's description of the fix (the author's own script was not pasted); they are equivalent in effect, not a copy.
+
+Fix (elevated PowerShell, once; applies to every Vulkan program on the machine until undone):
+
+```powershell
+foreach ($p in 'HKLM:\SOFTWARE\Khronos\Vulkan\ImplicitLayers','HKCU:\SOFTWARE\Khronos\Vulkan\ImplicitLayers') { if (Test-Path $p) { $k = Get-Item $p; foreach ($n in $k.Property) { if ($n -match 'obs-vulkan64|cfx_osd_vklayer') { Set-ItemProperty -Path $p -Name $n -Value 1 -Type DWord } } } }
+```
+
+Undo (elevated PowerShell; sets the same values back to 0, which enables the layers again):
+
+```powershell
+foreach ($p in 'HKLM:\SOFTWARE\Khronos\Vulkan\ImplicitLayers','HKCU:\SOFTWARE\Khronos\Vulkan\ImplicitLayers') { if (Test-Path $p) { $k = Get-Item $p; foreach ($n in $k.Property) { if ($n -match 'obs-vulkan64|cfx_osd_vklayer') { Set-ItemProperty -Path $p -Name $n -Value 0 -Type DWord } } } }
+```
+
+Check (elevated PowerShell, while the game runs through DXVK):
+
+```powershell
+Get-Process swtor | ForEach-Object { $_.Modules } | Where-Object ModuleName -match 'd3d9|cfx_osd|graphics-hook|renderdoc' | Select-Object ModuleName, FileName
+```
+
+Expected output: one line, `d3d9.dll` from `...\swtor\retailclient\`. Any `graphics-hook64.dll`, `cfx_osd_vklayer.dll` or `renderdoc.dll` line means the layer is back (a driver or tool update can re-register it): stop, do not capture, and rerun the fix.
+
+Session-start rule: run the elevated check once per day of sessions, on the first DXVK launch of that day. Write the result in the first ingest note of the day.
+
+Open question for the author (asked at the plan 01-05 checkpoint, not answered yet): whether CapFrameX still records with its layer disabled. The smoke captures taken before the fix had the layer loaded, so they do not answer it.
 - Never copy `launcher.settings` (it holds the login name) or `*_PlayerGUIState.ini` (character names are in the file names) anywhere, and never commit them.
 
 ## 3. BASE-01 premise sweep
@@ -141,6 +186,7 @@ Every setting below is identical in all sessions. Values are the keys of `client
 | ----------------------- | ------- | ----- | ---- |
 | Anti Aliasing | `AntiAliasingLevel` | A: 0 (Off). B and C: 3 (High) | change per config. A's 4x comes from the driver profile (D-11). |
 | Vertical Sync | not in the INI | Off | change if needed; record by menu screenshot (RESEARCH Pitfall 12). Also off in the driver profile and in DXVK (D-10). |
+| Power management mode | NVIDIA control panel / driver profile | Maximum Performance (author, 2026-12-20: this is NVIDIA's power management mode, not the Windows power plan) | recorded, not changed. The Windows power plan was not stated. |
 | Frame Rate | `MinFrameTime` | whatever the game writes: `4.9999999e-003` after login (smoke-a2, smoke-b2), `0` in the first smoke pair | not changeable in practice; see section 4.1. Read the INI copy after each launch and record the value. |
 | Full Screen Exclusive mode | `FullScreen`, `D3DFullScreen` | `FullScreen = true`, `D3DFullScreen = false` | borderless for A, B and C; DXVK logs `Windowed: true`. FORK-PLAN's "test both modes" is left to STUT-02 in Phase 2. |
 | Resolution, Refresh Rate | `Width`, `Height`, `RefreshRate` | 3440, 1440, 180 | |
@@ -169,7 +215,8 @@ What the four smoke captures show: the median frame time is 5.61 to 5.64 ms (abo
 Rules for the baseline:
 
 - Every session is a capped measurement. The average of a run that sits at the ceiling is reported as "at ceiling", not as a result, and A, B and C are compared on P1 and the frame-time percentiles, not on the average.
-- V-Sync stays off in the game, the driver profile and DXVK. G-Sync is ON (author); that state is written into the environment record.
+- V-Sync stays off in the game, the driver profile and DXVK. G-Sync is ON (author); that state is written into the environment record. The `--gsync` text for the environment record is: `G-Sync ON; NVIDIA power management mode: Maximum Performance` (author's words, 2026-12-20, with the clarification that Maximum Performance is NVIDIA's power management mode).
+- Metric (amended 2026-12-20): on both valid smoke captures CapFrameX's P1 row equals the script's P1 (A_fleet_r02: 126.7, B_fleet_r02: 147). The 106.8 in the first smoke report was CapFrameX's 1% low average row, not P1. The baseline compares on P1 (D-09). Averages sit at the roughly 178 fps ceiling at the Fleet. The author's newest CapFrameX readings: native average 177.1, P1 126.7, 1% low average 103.1; official DXVK average 176.1, P1 147, 1% low average 113.7. The script gives 176.72 for the DXVK average; the 0.6 difference is unexplained (possibly a typo).
 - A session whose INI copy shows `MinFrameTime` other than `0` or `4.9999999e-003` is discarded and repeated.
 - This is a deviation from D-10 that the author accepted in these words; it is not a waiver of anything else.
 
@@ -252,11 +299,25 @@ Each is "not provided (author, 2026-12-20)" unless noted. The author supplies th
 - Dummy: its type, the cadence of the rotation, and the meaning of the leading `0`.
 - Foliage: whether the museum is acceptable in place of an open-world area; foliage coverage of the view.
 
+### 7.5 Amendments of 2026-12-20 (author's answers after plan 01-04)
+
+The cards above are kept as written. Where this section differs, this section applies.
+
+**Foliage spot.** Now Taris, coordinates -1602,-125 (author: "Taris -1602,-125"), an open-world spot. It replaces the Ziost Shadow museum (1829,-3816), which the author judged "probably not acceptable". Superseded, kept visible: card 7.3's location and pose. Card 7.3's deviation (indoors on Fleet) no longer applies; foliage coverage of the view at the Taris spot has not been stated.
+
+**Kept.** Fleet (4751,4699) and the dummy (Ziost Shadow bridge deck, 1302,-4251) stay as in cards 7.1 and 7.2.
+
+**Dummy rotation.** The leading `0` in the rotation is the number key zero, pressed before the rotation begins (author: "The 0 is the number key zero, used before the rotation begins."). Card 7.2's note that it was unexplained is resolved.
+
+**Declined items (author decision).** For camera heading, zoom, reference screenshots, Fleet crowd size, dummy type and rotation cadence the author said: "I am not really worried about this right now. I don't really know what it is going to provide us." These are recorded as an author decision, not as open items blocking the sessions. Consequence: the poses rest on coordinates alone, so differences in view direction and zoom add run-to-run noise. The pooled noise figure from the baseline will partly absorb that noise, and the Fleet crowd is still noted per session where the author sees it. Section 7.4's items for these fields are closed by this decision; the route to each spot is not needed once the author is at the coordinates.
+
+**Context for Phase 2.** The author's observation: "Most of the stability issues I run into occur when I am out on planets where there aren't many people but a number of NPCs." This is context for the stutter diagnosis (Phase 2, STUT) and the reason the foliage spot is on a planet. The baseline's Fleet and dummy spots are crowd-heavy or ship-interior spots and do not reproduce that case.
+
 ## 8. Baseline session plan
 
 Nine sessions as a Latin square, one game launch per session (D-02 and RESEARCH Pattern 3). Between sessions the author reruns the swap commands in the row. At the start of every session run `python -I tools/swtor/swap_dll.py status` and check that the marker file `D:\dxvk-logs\renderdoc.on` is absent (the probe DLL is never used for timed runs; only `official-3.2.1` is).
 
-For every session: launch with `tools\swtor\launch-measure.cmd` (A included, for identical conditions); at each spot in the fixed order fleet, dummy, foliage, hold a 60 s dwell before pressing F11 (it absorbs streaming and the cold shader cache after a swap, RESEARCH Pitfall 6), then capture 60 s; note the visible Fleet crowd and take the reference screenshot; then exit and run the ingest command in the row.
+For every session (amended 2026-12-20: on the first DXVK launch of each day, also run the elevated layer check of section 2.1; expected output is the single `d3d9.dll` line): launch with `tools\swtor\launch-measure.cmd` (A included, for identical conditions; it sets the log level and clears the HUD, but it does not disable layers, see section 2.1); at each spot in the fixed order fleet, dummy, foliage, hold a 60 s dwell before pressing F11 (it absorbs streaming and the cold shader cache after a swap, RESEARCH Pitfall 6), then capture 60 s; note the visible Fleet crowd and take the reference screenshot; then exit and run the ingest command in the row.
 
 | Session | Round | Config | Swap commands | Ingest command (after exiting the game) |
 | ------- | ----- | ------ | ------------- | --------------------------------------- |
@@ -310,5 +371,7 @@ Get-Process swtor | ForEach-Object { $_.Modules } | Where-Object ModuleName -mat
 Smoke-test outcome, 2026-12-20: see `evidence/smoke-test.md`. The author reported "INFO: No tasks are running which match the specified criteria" for both launches. That line is `tasklist` output; PowerShell cannot print it, so the second (module listing) check counts as not run. `tasklist` prints the same line when the module is absent and when no `swtor.exe` matches the filter, so the check should be repeated with the module listing as well. Run the PowerShell line separately and paste its table.
 
 `d3d9` must appear in the module list in both launches: for A it is the system `d3d9.dll`, for B the DXVK one from the game folder. `cfx_osd`, `graphics-hook` and `renderdoc` must not appear.
+
+**Amended 2026-12-20:** the layer checks above, run from a non-elevated shell, proved nothing, and the layers were in fact loaded in the DXVK runs. See section 2.1 for the findings, the registry fix, the undo and the elevated check, which replace the two checks above. The paragraph below is kept as written.
 
 **What `launch-measure.cmd` proves, and what it does not.** The wrapper sets `DISABLE_CAPFRAMEX_VULKAN_LAYER=1` and `DISABLE_VULKAN_OBS_CAPTURE=1`, but the SWTOR launcher did not pass `ENABLE_VULKAN_RENDERDOC_CAPTURE` through to `swtor.exe` in the BASE-01 sweep. It is therefore unverified whether these two variables reach the game. Running the wrapper is not proof that the layers are off. The two layer checks above are the only proof. If either check shows a layer module in `swtor.exe`, use this fallback, which does not rely on the environment: close OBS fully (including its virtual camera and game-capture hook), close or exit the CapFrameX overlay (Alt+O and no overlay-based capture) and disable the tool's Vulkan layer in its own settings where it has such a switch, then relaunch and check again. This fallback is also unverified until the smoke test runs it. What is known about CapFrameX: its capture service reads present events through PresentMon, which may run out of process. Whether the capture itself needs the `cfx_osd_vklayer` layer is not known. If captures work with the layer absent, say so in the report; if captures fail without it, report that instead and do not decide it here. If a layer cannot be removed, note "layers ON" in the environment record for every run.

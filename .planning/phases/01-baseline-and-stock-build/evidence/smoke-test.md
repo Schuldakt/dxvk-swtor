@@ -62,3 +62,27 @@ Median frame time is 5.61 to 5.64 ms (about 178 fps) in all four captures, with 
 4. The spot-card open items in protocol section 7.4, and the deviations from D-12 listed there.
 
 Smoke result: FAIL
+
+## Amendments of 2026-12-20 (author's answers after plan 01-04)
+
+The sections above are kept as written. Where they state the opposite of what follows, the text here supersedes them.
+
+**Check 4 (layers) and the "Other findings" bullet on CapFrameX.** Superseded. The non-elevated module listing returns nothing for `swtor.exe` at all, so it proved nothing in either direction; and the statement that the CapFrameX layer was "reported absent" was wrong in effect. From an elevated PowerShell on a DXVK launch before the fix the author listed `d3d9.dll` (game folder), `graphics-hook64.dll` (`C:\ProgramData\obs-studio-hook\`) and `cfx_osd_vklayer.dll` (`C:\Program Files\CapFrameX\vulkan\`). So `B_fleet_r02` and the other DXVK captures taken before the fix carried two modules that native A never loads. After the registry fix (protocol section 2.1) the elevated check lists only `d3d9.dll` from the game folder. The sentence "CapFrameX captured swtor.exe fine ... which suggests capture does not need that layer" is withdrawn: the layer was loaded. Whether CapFrameX still records with the layer disabled is unconfirmed.
+
+**Check 2 (metric).** The author's newest CapFrameX readings: native average 177.1, P1 126.7, 1% low average 103.1; official DXVK average 176.1, P1 147, 1% low average 113.7. CapFrameX's P1 row equals the script's P1 on both valid captures (126.67 and 146.95). The 106.8 in the first report was the 1% low average row (as guessed above, now consistent with 103.1 and 113.7 being that row). The DXVK average differs (CapFrameX 176.1, script 176.72); unexplained, possibly a typo.
+
+**Check 3 (`MinFrameTime`).** Protocol section 4.1 accepts both `0` and `4.9999999e-003` and the author accepted the capped measurement; the author has not separately confirmed `4.9999999e-003` as the normal state.
+
+**Other.** "Maximum Performance" is NVIDIA's power management mode (author). G-Sync is ON.
+
+### Which failed checks this resolves
+
+| Check | Status after the amendments |
+| ----- | --------------------------- |
+| 2, P1 mismatch | Resolved: the P1 row is identified and matches the script on both valid captures. The DXVK average difference (176.1 against 176.72) stays unexplained and is not used for decisions. |
+| 3, `MinFrameTime` | Resolved by the accepted cap (section 4.1); the INI value itself is not separately confirmed. |
+| 4, layers | Layers verified (elevated check) and removed (registry fix). Remains: no capture has been taken with the layers off, so `B_fleet_r02` is not a layers-off result, and it is unconfirmed that CapFrameX records with its layer disabled. |
+| Spot cards (fix item 4) | Decided: foliage moved to Taris (-1602,-125), the `0` explained, the other items declined by the author (protocol section 7.5). |
+| 1, 5, 6 | Already passed. |
+
+The result line above is not changed here. Whether the author accepts the smoke test as passed for the purpose of starting the baseline is put to the author at the plan 01-05 checkpoint.
