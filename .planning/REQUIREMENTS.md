@@ -17,11 +17,11 @@
 
 ### Toolchain (BUILD)
 
-- [ ] **BUILD-01**: Author can build `x64/d3d9.dll` from this tree in WSL2 Ubuntu with MinGW-w64 (posix variant) using a documented, repeatable procedure that covers submodule init, line endings, the `hwdata` package, and a local version tag
+- [x] **BUILD-01**: Author can build `x64/d3d9.dll` from this tree in WSL2 Ubuntu with MinGW-w64 (posix variant) using a documented, repeatable procedure that covers submodule init, line endings, the `hwdata` package, and a local version tag
 - [ ] **BUILD-02**: A self-built, unmodified `d3d9.dll` runs SWTOR with a Fleet capture within measured noise of configuration B _(author capture)_
-- [ ] **BUILD-03**: Author can produce a `debugoptimized` build with symbols for diagnosis, by a documented manual `meson setup` procedure
+- [x] **BUILD-03**: Author can produce a `debugoptimized` build with symbols for diagnosis, by a documented manual `meson setup` procedure
 - [ ] **BUILD-04**: Author can swap between the official 3.2.1 DLL and any fork build in the game directory and confirm which one is loaded from the log
-- [ ] **BUILD-05**: Author has a written rebase checklist (range-diff, keys-unset comparison against the official DLL, Fleet capture) to run after each upstream release
+- [x] **BUILD-05**: Author has a written rebase checklist (range-diff, keys-unset comparison against the official DLL, Fleet capture) to run after each upstream release
 
 ### Stutter (STUT)
 
@@ -132,11 +132,11 @@ Which phases cover which requirements. Filled in during roadmap creation.
 | BASE-03     | Phase 1 | Deferred 2026-12-20 (author) |
 | BASE-04     | Phase 1 | Deferred 2026-12-20 (author) |
 | BASE-05     | Phase 1 | Complete (go recorded with the baseline deferred, 01-05) |
-| BUILD-01    | Phase 1 | Pending |
+| BUILD-01    | Phase 1 | Complete |
 | BUILD-02    | Phase 1 | Pending |
-| BUILD-03    | Phase 1 | Pending |
+| BUILD-03    | Phase 1 | Complete |
 | BUILD-04    | Phase 1 | Pending |
-| BUILD-05    | Phase 1 | Pending |
+| BUILD-05    | Phase 1 | Complete |
 | STUT-01     | Phase 2 | Pending |
 | STUT-02     | Phase 2 | Pending |
 | STUT-03     | Phase 2 | Pending |

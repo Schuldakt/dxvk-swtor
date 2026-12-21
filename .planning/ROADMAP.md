@@ -37,7 +37,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 4. Following a written procedure, the author builds `x64/d3d9.dll` (release and `debugoptimized`) from this tree in WSL2 with MinGW-w64 posix, swaps it with the official DLL in the game folder, and the log shows which one loaded.
 5. A Fleet capture on the self-built unmodified DLL falls within measured noise of configuration B, and a written rebase checklist exists.
 
-**Plans**: 7 plans, 5/7 closed (measurement half 01-01 to 01-05, build half 01-06 to 01-07 after a "go"); 01-05 closed as deferred by the author
+**Plans**: 7 plans, 6/7 closed (measurement half 01-01 to 01-05, build half 01-06 to 01-07 after a "go"); 01-05 closed as deferred by the author
 
 Plans:
 **Wave 1**
@@ -54,7 +54,7 @@ Plans:
 - [x] 01-05-PLAN.md — Nine baseline sessions and stills, analysis and environment records, go/no-go and branch-base decision *(closed as deferred by the author 2026-12-20: go call and move-to-tag recorded, baseline not run)*
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 01-06-PLAN.md — WSL2 posix MinGW toolchain, annotated v3.2.1 tag, release and debugoptimized builds, build procedure, rebase checklist
+- [x] 01-06-PLAN.md — WSL2 posix MinGW toolchain, annotated v3.2.1 tag, release and debugoptimized builds, build procedure, rebase checklist
 
 **Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 01-07-PLAN.md — Swap and log identification of all three DLLs, Fleet verification against baseline noise, author confirmation

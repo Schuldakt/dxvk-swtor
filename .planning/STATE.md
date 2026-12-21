@@ -2,11 +2,11 @@
 foundry_state_version: 1.0
 status: Ready to execute
 progress:
-  [███████░░░] 71%
+  [█████████░] 86%
   completed_phases: 0
   total_plans: 7
-  completed_plans: 5
-  percent: 71
+  completed_plans: 6
+  percent: 86
 ---
 
 # Project State
@@ -21,11 +21,11 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 ## Current Position
 
 Phase: 01 (Baseline and Stock Build) — EXECUTING
-Plan: 6 of 7 next (01-01 to 01-04 complete; 01-05 closed as deferred by the author; 01-06 next)
+Plan: 7 of 7 next (01-01 to 01-04 and 01-06 complete; 01-05 closed as deferred by the author; 01-07 next)
 Status: Ready to execute
-Last activity: 2026-12-20 — Plan 01-05 closed as deferred by the author: go call recorded, baseline not run, base choice move-to-tag
+Last activity: 2026-12-20 — Plan 01-06 complete: stock release and debugoptimized DLLs built at v3.2.1 and adopted, build doc, rebase checklist, protocol section 11
 
-Progress: [███████░░░] 71%
+Progress: [█████████░] 86%
 
 ## Performance Metrics
 
@@ -74,6 +74,7 @@ Recent decisions affecting current work:
 - [01-04]: Smoke result FAIL (`evidence/smoke-test.md`): first pair taken on the wrong DLLs (procedure error, files kept), DXVK P1 106.8 does not match the script's 130.1, layer module listing not run. 01-05 waits for the author's answers; spot-card D-12 deviations and open items are in protocol section 7.4.
 - [01-05]: Go with the baseline deferred (author, 2026-12-20): "At this point I want to keep going with our improvements and new implementations. I can always test for these things later." The Phase 0 gate (no feature code before the measured baseline) was set aside by the author. Record: `evidence/go-no-go.md`, `Decision (author): GO WITH CONDITIONS`. No A/B/C numbers exist; the only timed data is the Fleet smoke pair.
 - [01-05]: Fork base `move-to-tag` (author): rebase onto 83247ae0 before Phase 2's first code change; `29706d6e` is replaced by a commit carrying only the RenderDoc marker-file switch; a force-push to `origin/swtor` needs separate consent.
+- [01-06]: Stock builds at annotated local tag v3.2.1 (83247ae0) with Ubuntu GCC 13 posix MinGW: release e127956b, debugoptimized 6e200fe3 (340 MB, symbols), adopted as self-v3.2.1-release and self-v3.2.1-debugoptimized. No .gitattributes rule. Probe clone ~/dxvk-swtor-build reused, its output moved to ~/dxvk-probe-archive. Open: probe manifest Build line says gcc 13.2.0 (real 13.0.0), no way to correct it; stock `Build:` line unverified until loaded.
 - [01-05]: Whole-session recordings are added to Phase 2's stutter diagnosis, alongside short repeatable captures for build-to-build comparison (author's proposal). Stability problems occur on planets with few players and many NPCs (author).
 
 ### Pending Todos
@@ -101,5 +102,5 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-12-20
-Stopped at: Closed 01-05-PLAN.md as deferred by the author
-Resume file: .planning/phases/01-baseline-and-stock-build/01-06-PLAN.md
+Stopped at: Completed 01-06-PLAN.md
+Resume file: .planning/phases/01-baseline-and-stock-build/01-07-PLAN.md
