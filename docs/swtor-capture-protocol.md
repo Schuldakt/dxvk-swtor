@@ -381,3 +381,27 @@ Smoke-test outcome, 2026-12-20: see `evidence/smoke-test.md`. The author reporte
 **Amended 2026-12-20:** the layer checks above, run from a non-elevated shell, proved nothing, and the layers were in fact loaded in the DXVK runs. See section 2.1 for the findings, the registry fix, the undo and the elevated check, which replace the two checks above. The paragraph below is kept as written.
 
 **What `launch-measure.cmd` proves, and what it does not.** The wrapper sets `DISABLE_CAPFRAMEX_VULKAN_LAYER=1` and `DISABLE_VULKAN_OBS_CAPTURE=1`, but the SWTOR launcher did not pass `ENABLE_VULKAN_RENDERDOC_CAPTURE` through to `swtor.exe` in the BASE-01 sweep. It is therefore unverified whether these two variables reach the game. Running the wrapper is not proof that the layers are off. The two layer checks above are the only proof. If either check shows a layer module in `swtor.exe`, use this fallback, which does not rely on the environment: close OBS fully (including its virtual camera and game-capture hook), close or exit the CapFrameX overlay (Alt+O and no overlay-based capture) and disable the tool's Vulkan layer in its own settings where it has such a switch, then relaunch and check again. This fallback is also unverified until the smoke test runs it. What is known about CapFrameX: its capture service reads present events through PresentMon, which may run out of process. Whether the capture itself needs the `cfx_osd_vklayer` layer is not known. If captures work with the layer absent, say so in the report; if captures fail without it, report that instead and do not decide it here. If a layer cannot be removed, note "layers ON" in the environment record for every run.
+
+
+## 11. Stock-build verification (BUILD-02)
+
+Purpose: show that a stock build made by the WSL pipeline (`self-v3.2.1-release`, abbreviated Bs) behaves like the official 3.2.1 DLL (`official-3.2.1`, abbreviated B). Fleet spot only, settings as section 4 (in-game AA High, INI `AntiAliasingLevel = 3`; the label "B/C AA" there), conf B in place for every launch (`python -I tools/swtor/swap_dll.py conf B`, once). Section 2.1 (layers disabled at the registry) and section 4.1 (capped measurement, compare on P1) apply unchanged.
+
+Prerequisite: the baseline noise. The pass rule compares against the pooled run-to-run noise of the baseline set (section 8), which has not been measured yet (deferred 2026-12-20). Run the baseline first, or at least its B and C rounds, and write the pooled noise file with `python -I tools/swtor/analyze_captures.py report --set baseline --out <prefix>` (it writes `<prefix>.json`). Without that file the six launches below still produce data, but nobody can say whether a difference is inside the noise; do not invent a figure.
+
+Six launches in alternating pairs, with the game launched from `tools\swtor\launch-measure.cmd` as in section 8:
+
+| Launch | Pair | Cfg | Swap command (author) | Ingest command (after exiting the game) |
+| ------ | ---- | --- | --------------------- | --------------------------------------- |
+| v01 | 1 | B | `python -I tools/swtor/swap_dll.py use official-3.2.1` | `python -I tools/swtor/ingest_capture.py session --id v01 --cfg B --set build02 --round 1 --spots fleet --note "fleet crowd ~N"` |
+| v02 | 1 | Bs | `python -I tools/swtor/swap_dll.py use self-v3.2.1-release` | `python -I tools/swtor/ingest_capture.py session --id v02 --cfg Bs --set build02 --round 1 --spots fleet --note "fleet crowd ~N"` |
+| v03 | 2 | Bs | `use self-v3.2.1-release` | `python -I tools/swtor/ingest_capture.py session --id v03 --cfg Bs --set build02 --round 2 --spots fleet --note "fleet crowd ~N"` |
+| v04 | 2 | B | `use official-3.2.1` | `python -I tools/swtor/ingest_capture.py session --id v04 --cfg B --set build02 --round 2 --spots fleet --note "fleet crowd ~N"` |
+| v05 | 3 | B | `use official-3.2.1` | `python -I tools/swtor/ingest_capture.py session --id v05 --cfg B --set build02 --round 3 --spots fleet --note "fleet crowd ~N"` |
+| v06 | 3 | Bs | `use self-v3.2.1-release` | `python -I tools/swtor/ingest_capture.py session --id v06 --cfg Bs --set build02 --round 3 --spots fleet --note "fleet crowd ~N"` |
+
+Every launch starts with a cold DXVK shader cache, because the version string differs between `3.2.1` and `v3.2.1` and a version-string change clears the cache (RESEARCH Pitfall 6). Each launch therefore dwells 120 s at the Fleet pose before F11, which treats both DLLs alike. Then capture 60 s. Run `swap_dll.py status` at the start of each launch: it must show the expected DLL, conf B and no `renderdoc.on` marker. The discard and repeat rules of section 8 apply.
+
+Identification launch v07: `python -I tools/swtor/swap_dll.py use self-v3.2.1-debugoptimized`, launch, no capture, reach the character screen, exit, then `python -I tools/swtor/ingest_capture.py session --id v07 --cfg Bs --set ident`. Check in `swtor_d3d9.log`: `DXVK: v3.2.1` and the `Build:` line. The `Build: x86_64 gcc 13.0.0` expectation comes from the probe DLL's log and is unverified for the stock builds until v02 or v07 is read.
+
+Pass rule: `python -I tools/swtor/analyze_captures.py compare --set build02 --test Bs --ref B --spots fleet --noise <prefix>.json --out <out prefix>` reports whether the Bs/B ratio of average and P1 is within the baseline's pooled noise. Within noise on both, with the expected log lines, means the pipeline adds nothing; the author confirms the reading. Outside noise is not a verdict by itself: look at the three pairs for a trend before calling it a pipeline effect.
