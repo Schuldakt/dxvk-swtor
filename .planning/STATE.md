@@ -2,11 +2,11 @@
 foundry_state_version: 1.0
 status: Ready to execute
 progress:
-  [███░░░░░░░] 29%
+  [████░░░░░░] 43%
   completed_phases: 0
   total_plans: 7
-  completed_plans: 2
-  percent: 29
+  completed_plans: 3
+  percent: 43
 ---
 
 # Project State
@@ -21,17 +21,17 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 ## Current Position
 
 Phase: 01 (Baseline and Stock Build) — EXECUTING
-Plan: 3 of 7 (01-01 and 01-02 complete)
+Plan: 4 of 7 (01-01, 01-02 and 01-03 complete)
 Status: Ready to execute
-Last activity: 2026-12-20 — Plans 01-01 and 01-02 complete
+Last activity: 2026-12-20 — Plan 01-03 complete; BASE-01 gate PASS
 
-Progress: [███░░░░░░░] 29%
+Progress: [████░░░░░░] 43%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 2
+- Total plans completed: 3
 - Average duration: -
 - Total execution time: 0.0 hours
 
@@ -63,6 +63,11 @@ Recent decisions affecting current work:
 - [01-01]: Data root stays `D:\dxvk-swtor-data`. ToS question acknowledged by the author in their own words (docs/swtor-capture-protocol.md 3.2); DLL swaps into the game folder are unblocked.
 - [01-01]: RenderDoc is installed (author, 2026-12-20); plan 01-03 skips the install step.
 - [01-02]: Before real runs, change CapFrameX from `CaptureTime = 20.0` with overlay on to 60 s with overlay off.
+- [01-03]: BASE-01 gate decision: author said "Pass" (2026-12-20). 4x multisampled 3440x1440 colour and D24S8 depth exist at High and Very High; Off and Medium have none.
+- [01-03]: AA level for B and C is High (INI AntiAliasingLevel = 2, 4 samples); the author named no other level. INI mapping per the author: 0 Off, 1 Medium, 2 High, 3 Very High.
+- [01-03]: BASE-01 was met on a probe build (v3.2.1 release commit plus an 8-line RenderDoc marker-file switch, manifest `probe-renderdoc-v3.2.1`), not the official DLL, on the author's direction. Departs from D-05, D-06 route order and D-01 toolchain-after-go.
+- [01-03]: WSL toolchain is installed (MinGW GCC 13 posix, Meson 1.10.1, Ninja 1.13.2, glslang, hwdata); clone at `~/dxvk-swtor-build` has a local annotated `v3.2.1` tag. Plan 01-06 reuses or resets it knowingly.
+- [01-03]: Open: `MinFrameTime = 4.9999999e-003` (200 fps cap) must come off before timed captures; manifest `expect_log.Build` says gcc 13.2.0 but the probe logs 13.0.0 (fix in 01-06); Very High applying is unproven; scene was a burner character, not Fleet.
 
 ### Pending Todos
 
@@ -70,7 +75,7 @@ None yet.
 
 ### Blockers/Concerns
 
-- [Phase 1]: BASE-01 is a hard gate. If in-game AA creates no multisampled targets, Phases 3 and 4 must be re-planned before continuing.
+- [Phase 1]: BASE-01 gate passed (01-03, author, 2026-12-20), on a probe build; see decisions.
 - [Phase 1]: BASE-05 go/no-go is an author decision. No fork code until it is recorded.
 - [Phase 1]: GPU generation is unrecorded. On a 50-series card, descriptor heaps are force-disabled in this tree, and the baseline must record the descriptor path.
 - [Phase 1]: Build traps: empty submodules, CRLF `.sh` files, missing `hwdata`, no local version tag.
@@ -85,5 +90,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-12-20
-Stopped at: Completed 01-01-PLAN.md and 01-02-PLAN.md
-Resume file: .planning/phases/01-baseline-and-stock-build/01-03-PLAN.md
+Stopped at: Completed 01-03-PLAN.md
+Resume file: .planning/phases/01-baseline-and-stock-build/01-04-PLAN.md
