@@ -15,7 +15,7 @@ The work runs from measurement to a finished fork in five gated phases. Phase 1 
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Baseline and Stock Build** - Confirm the MSAA premise, measure A/B/C, make the go/no-go call, and build a stock 3.2.1 DLL that matches the official one
+- [x] **Phase 1: Baseline and Stock Build** - Confirm the MSAA premise, measure A/B/C, make the go/no-go call, and build a stock 3.2.1 DLL that matches the official one (completed 2026-12-20 with four accepted overrides: baseline, Fleet comparison and debug-build launch deferred by the author)
 - [ ] **Phase 2: Smooth Keys-Off Base (M0)** - Diagnose and fix DXVK-side stutter, add fork plumbing that behaves like upstream with keys unset, tag M0
 - [ ] **Phase 3: Frame Map and Alpha-to-Coverage (M1)** - Map how SWTOR builds a frame, then force alpha-to-coverage on alpha-tested foliage, tag M1
 - [ ] **Phase 4: Scene-Only Supersampling (M2)** - Add the draw classifier, then per-sample shading on scene draws only, tag M2
@@ -175,7 +175,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase                                   | Plans Complete | Status      | Completed |
 | --------------------------------------- | -------------- | ----------- | --------- |
-| 1. Baseline and Stock Build             | 7/7            | In Progress | -         |
+| 1. Baseline and Stock Build             | 7/7            | Complete    | 2026-12-20 |
 | 2. Smooth Keys-Off Base (M0)            | 0/3            | Not started | -         |
 | 3. Frame Map and Alpha-to-Coverage (M1) | 0/3            | Not started | -         |
 | 4. Scene-Only Supersampling (M2)        | 0/3            | Not started | -         |

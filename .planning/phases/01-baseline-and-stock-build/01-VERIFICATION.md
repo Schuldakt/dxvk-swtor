@@ -1,10 +1,27 @@
 ---
 phase: 01-baseline-and-stock-build
 verified: 2026-12-20T00:00:00Z
-status: gaps_found
+status: passed
 score: 3/5 roadmap success criteria met or mostly met (SC1 met with caveats, SC3 partly, SC4 mostly); SC2 and SC5 unmet
 behavior_unverified: 0
-overrides_applied: 0
+overrides_applied: 4
+overrides:
+  - must_have: "SC2: A capture set exists for A, B and C at three spots, 3+ interleaved runs each, plus C screenshots and an environment record per set (BASE-02, BASE-03, BASE-04)"
+    reason: "Baseline deferred: to be captured before the first feature milestone needs a before-number. Deferred by the author on 2026-12-20 to proceed to feature work; tracked in STATE.md Deferred Items and evidence/go-no-go.md conditions. Verifier's original status was gaps_found."
+    accepted_by: "Schuldakt (author)"
+    accepted_at: "2026-12-21T04:00:13Z"
+  - must_have: "SC5 / BUILD-02: A Fleet capture on the self-built unmodified DLL falls within measured noise of configuration B"
+    reason: "Fleet comparison deferred with the baseline, which supplies its noise band. Deferred by the author on 2026-12-20 to proceed to feature work; tracked in STATE.md Deferred Items and evidence/go-no-go.md conditions. Verifier's original status was gaps_found."
+    accepted_by: "Schuldakt (author)"
+    accepted_at: "2026-12-21T04:00:13Z"
+  - must_have: "SC4 / BUILD-04: author swaps official and any fork build and confirms from the log which one loaded (release AND debugoptimized)"
+    reason: "Release build identified by log; the debugoptimized launch is deferred until that build is first needed. Deferred by the author on 2026-12-20 to proceed to feature work; tracked in STATE.md Deferred Items and evidence/go-no-go.md conditions. Verifier's original status was gaps_found."
+    accepted_by: "Schuldakt (author)"
+    accepted_at: "2026-12-21T04:00:13Z"
+  - must_have: "SC3: A written go/no-go decision citing those numbers exists before any fork code is written"
+    reason: "Go decision made by the author without baseline numbers, setting aside the Phase 0 gate. Deferred by the author on 2026-12-20 to proceed to feature work; tracked in STATE.md Deferred Items and evidence/go-no-go.md conditions. Verifier's original status was gaps_found."
+    accepted_by: "Schuldakt (author)"
+    accepted_at: "2026-12-21T04:00:13Z"
 re_verification: null
 gaps:
   - truth: "SC2: A capture set exists for A, B and C at three spots, 3+ interleaved runs each, plus C screenshots and an environment record per set (BASE-02, BASE-03, BASE-04)"

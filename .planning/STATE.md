@@ -3,7 +3,7 @@ foundry_state_version: 1.0
 status: Phase 1 plans closed, awaiting verification
 progress:
   [██████████] 100%
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 7
   completed_plans: 7
   percent: 100
@@ -16,14 +16,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-20)
 
 **Core value:** The combined result must beat native DX9 with Profile Inspector 4x MSAA overall: a better-looking 3D scene, untouched UI text, and frame times no worse.
-**Current focus:** Phase 01 — Baseline and Stock Build
+**Current focus:** Phase 02 — Smooth Keys-Off Base (M0)
 
 ## Current Position
 
-Phase: 01 (Baseline and Stock Build) — all 7 plans closed; phase not yet verified
-Plan: 7 of 7 closed (01-01 to 01-04 and 01-06 complete; 01-05 and 01-07 closed as deferred by the author)
-Status: Phase 1 plans closed, awaiting verification
-Last activity: 2026-12-20 — Plan 01-07 closed as deferred by the author after one identification launch of the self-built release DLL
+Phase: 02 (Smooth Keys-Off Base (M0)) — not started; Phase 01 complete with four accepted overrides
+Plan: Phase 01 closed 7 of 7 (01-05 and 01-07 as deferred by the author); Phase 02 not planned yet
+Status: Phase 01 verified with overrides; next is the rebase onto v3.2.1, then Phase 02 discuss
+Last activity: 2026-12-20 — Phase 01 verification found gaps; the author accepted four overrides (baseline, Fleet comparison, debug-build launch, go decision without numbers) and chose to continue
 
 Progress: [██████████] 100%
 
