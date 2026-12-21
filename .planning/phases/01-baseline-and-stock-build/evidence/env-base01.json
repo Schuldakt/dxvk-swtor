@@ -1,0 +1,143 @@
+{
+  "set": "base01",
+  "machine": {
+    "gpu": "NVIDIA GeForce RTX 4080",
+    "driver": "621.47",
+    "compute_cap": "8.9",
+    "generation": "Ada",
+    "windows": "Windows-11-10.0.26300-SP0",
+    "layers": [
+      {
+        "hive": "HKLM",
+        "manifest": "C:\\ProgramData\\obs-studio-hook\\obs-vulkan64.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKLM",
+        "manifest": "C:\\Program Files (x86)\\Steam\\SteamOverlayVulkanLayer64.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKLM",
+        "manifest": "C:\\Program Files (x86)\\Steam\\SteamFossilizeVulkanLayer64.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKLM",
+        "manifest": "C:\\Program Files\\CapFrameX\\vulkan\\cfx_osd_vklayer.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKLM",
+        "manifest": "C:\\Program Files\\RenderDoc\\renderdoc.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKLM (32-bit view)",
+        "manifest": "C:\\ProgramData\\obs-studio-hook\\obs-vulkan32.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKLM (32-bit view)",
+        "manifest": "C:\\Program Files (x86)\\Steam\\SteamOverlayVulkanLayer.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKLM (32-bit view)",
+        "manifest": "C:\\Program Files (x86)\\Steam\\SteamFossilizeVulkanLayer.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKLM (32-bit view)",
+        "manifest": "C:\\Program Files\\CapFrameX\\vulkan\\x86\\cfx_osd_vklayer.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKLM (32-bit view)",
+        "manifest": "C:\\Program Files\\RenderDoc\\x86\\renderdoc.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKCU",
+        "manifest": "C:\\ProgramData\\obs-studio-hook\\we-obs-vulkan64.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKCU",
+        "manifest": "C:\\ProgramData\\obs-studio-hook\\we-obs-vulkan32.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKCU (32-bit view)",
+        "manifest": "C:\\ProgramData\\obs-studio-hook\\we-obs-vulkan64.json",
+        "enabled": true
+      },
+      {
+        "hive": "HKCU (32-bit view)",
+        "manifest": "C:\\ProgramData\\obs-studio-hook\\we-obs-vulkan32.json",
+        "enabled": true
+      }
+    ],
+    "gpu_preferences": [
+      [
+        "DirectXUserGlobalSettings",
+        "VRROptimizeEnable=0;"
+      ]
+    ],
+    "persistent_env": [
+      "VK_SDK_PATH=C:\\VulkanSDK\\1.4.350.0"
+    ]
+  },
+  "gsync": "NOT RECORDED",
+  "nip": {
+    "path": "MISSING",
+    "sha256": null
+  },
+  "capframex_info": {},
+  "capframex_file": null,
+  "sessions": [
+    {
+      "folder": "20261220_base01-aa-all_B",
+      "cfg": "B",
+      "d3d9_dll": "probe-renderdoc-v3.2.1",
+      "d3d9_dll_sha256": "d6ad73fd8a5e62b128e9efc243075e6b84b41106b239905325c02bea6667fb8d",
+      "dxvk_conf": "B",
+      "captures": [],
+      "log": {
+        "dxvk": "v3.2.1-1-g5f44cb22",
+        "build": "x86_64 gcc 13.0.0",
+        "game": "swtor.exe",
+        "binding_model": "Descriptor buffer",
+        "windowed": null,
+        "cache_line": "Cache: 1920 shaders (26.7 MB)",
+        "found_config": true,
+        "effective_config": [
+          "d3d9.samplerAnisotropy = 16"
+        ],
+        "swapchain": [
+          "Format:          VK_FORMAT_B8G8R8A8_UNORM",
+          "Color space:     VK_COLOR_SPACE_SRGB_NONLINEAR_KHR",
+          "Present mode:    VK_PRESENT_MODE_IMMEDIATE_KHR (dynamic: yes)",
+          "Buffer size:     3440x1440",
+          "Image count:     3",
+          "Timing:          yes (relative)"
+        ],
+        "vs_const_errors": 4,
+        "err_lines": 4
+      },
+      "ini": {
+        "AntiAliasingLevel": "0",
+        "MinFrameTime": "4.9999999e-003",
+        "FullScreen": "true",
+        "D3DFullScreen": "false",
+        "ShadowMapResolution": "2048",
+        "ShadowMapNumCascades": "8",
+        "Height": "1440",
+        "NativeHeight": "3055",
+        "NativeWidth": "5431",
+        "Width": "3440"
+      },
+      "limiter": "LIMITER ACTIVE (200 fps cap)"
+    }
+  ]
+}
