@@ -54,6 +54,8 @@ if [ -n "$EXPECT_DESCRIBE" ] && [ "$DESCRIBE" != "$EXPECT_DESCRIBE" ]; then
 fi
 echo "check 1 ok: describe = $DESCRIBE"
 
+# Meson leaves this lock file in the tree after any build; it is not source.
+rm -f subprojects/.wraplock
 if [ -n "$(git status --porcelain)" ]; then
   echo "FAIL check 2: working tree is not clean" >&2
   git status --short >&2
