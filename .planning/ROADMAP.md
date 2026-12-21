@@ -37,7 +37,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 4. Following a written procedure, the author builds `x64/d3d9.dll` (release and `debugoptimized`) from this tree in WSL2 with MinGW-w64 posix, swaps it with the official DLL in the game folder, and the log shows which one loaded.
 5. A Fleet capture on the self-built unmodified DLL falls within measured noise of configuration B, and a written rebase checklist exists.
 
-**Plans**: 7 plans, 6/7 closed (measurement half 01-01 to 01-05, build half 01-06 to 01-07 after a "go"); 01-05 closed as deferred by the author
+**Plans**: 7 plans, 7/7 closed (measurement half 01-01 to 01-05, build half 01-06 to 01-07 after a "go"); 01-05 and 01-07 closed as deferred by the author
 
 Plans:
 **Wave 1**
@@ -57,7 +57,7 @@ Plans:
 - [x] 01-06-PLAN.md — WSL2 posix MinGW toolchain, annotated v3.2.1 tag, release and debugoptimized builds, build procedure, rebase checklist
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 01-07-PLAN.md — Swap and log identification of all three DLLs, Fleet verification against baseline noise, author confirmation
+- [x] 01-07-PLAN.md — Swap and log identification of all three DLLs, Fleet verification against baseline noise, author confirmation *(closed as deferred by the author 2026-12-20: self-built release identified by its log; Fleet comparison and debugoptimized launch not run)*
 
 **Gates**: BASE-01 is a hard gate and runs before any fps capture. BASE-05 is an author decision checkpoint, not an automatic rule. Toolchain work (01-06, 01-07) starts after a "go"; 01-02 is pre-go measurement tooling (D-01's "plan 01-02" refers to the toolchain half, now 01-06 and 01-07).
 **Author checkpoints**: BASE-01, BASE-03, BASE-04, BASE-05, BUILD-02 are in-game captures or decisions the author performs and reports back. The agent prepares procedures, configs and analysis.
@@ -175,7 +175,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase                                   | Plans Complete | Status      | Completed |
 | --------------------------------------- | -------------- | ----------- | --------- |
-| 1. Baseline and Stock Build             | 5/7            | In Progress | -         |
+| 1. Baseline and Stock Build             | 7/7            | In Progress | -         |
 | 2. Smooth Keys-Off Base (M0)            | 0/3            | Not started | -         |
 | 3. Frame Map and Alpha-to-Coverage (M1) | 0/3            | Not started | -         |
 | 4. Scene-Only Supersampling (M2)        | 0/3            | Not started | -         |

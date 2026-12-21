@@ -1,12 +1,12 @@
 ---
 foundry_state_version: 1.0
-status: Ready to execute
+status: Phase 1 plans closed, awaiting verification
 progress:
-  [█████████░] 86%
+  [██████████] 100%
   completed_phases: 0
   total_plans: 7
-  completed_plans: 6
-  percent: 86
+  completed_plans: 7
+  percent: 100
 ---
 
 # Project State
@@ -20,12 +20,12 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 
 ## Current Position
 
-Phase: 01 (Baseline and Stock Build) — EXECUTING
-Plan: 7 of 7 next (01-01 to 01-04 and 01-06 complete; 01-05 closed as deferred by the author; 01-07 next)
-Status: Ready to execute
-Last activity: 2026-12-20 — Plan 01-06 complete: stock release and debugoptimized DLLs built at v3.2.1 and adopted, build doc, rebase checklist, protocol section 11
+Phase: 01 (Baseline and Stock Build) — all 7 plans closed; phase not yet verified
+Plan: 7 of 7 closed (01-01 to 01-04 and 01-06 complete; 01-05 and 01-07 closed as deferred by the author)
+Status: Phase 1 plans closed, awaiting verification
+Last activity: 2026-12-20 — Plan 01-07 closed as deferred by the author after one identification launch of the self-built release DLL
 
-Progress: [█████████░] 86%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -75,12 +75,12 @@ Recent decisions affecting current work:
 - [01-05]: Go with the baseline deferred (author, 2026-12-20): "At this point I want to keep going with our improvements and new implementations. I can always test for these things later." The Phase 0 gate (no feature code before the measured baseline) was set aside by the author. Record: `evidence/go-no-go.md`, `Decision (author): GO WITH CONDITIONS`. No A/B/C numbers exist; the only timed data is the Fleet smoke pair.
 - [01-05]: Fork base `move-to-tag` (author): rebase onto 83247ae0 before Phase 2's first code change; `29706d6e` is replaced by a commit carrying only the RenderDoc marker-file switch; a force-push to `origin/swtor` needs separate consent.
 - [01-06]: Stock builds at annotated local tag v3.2.1 (83247ae0) with Ubuntu GCC 13 posix MinGW: release e127956b, debugoptimized 6e200fe3 (340 MB, symbols), adopted as self-v3.2.1-release and self-v3.2.1-debugoptimized. No .gitattributes rule. Probe clone ~/dxvk-swtor-build reused, its output moved to ~/dxvk-probe-archive. Open: probe manifest Build line says gcc 13.2.0 (real 13.0.0), no way to correct it; stock `Build:` line unverified until loaded.
+- [01-07]: Author deferred all of 01-07 after one identification launch (2026-12-20): "Okay I did the quick launch and I ran the ingest_capture.py. Defer All of 01-07. You have my consent for the rebase onto the tag and the force-push to origin/swtor". Self-built release logs `DXVK: v3.2.1`, `Build: x86_64 gcc 13.0.0`, matching the manifest. BUILD-02 deferred; BUILD-04 partial (debugoptimized never loaded; log cannot tell it from release, only the sha256 can). Startup logs of official and self-built differ only in version, compiler and a shader-cache discard.
 - [01-05]: Whole-session recordings are added to Phase 2's stutter diagnosis, alongside short repeatable captures for build-to-build comparison (author's proposal). Stability problems occur on planets with few players and many NPCs (author).
 
 ### Pending Todos
 
-- Rebase `swtor` onto the 3.2.1 tag (83247ae0) before Phase 2's first code change; replace `29706d6e` with a switch-only commit; confirm FORK-PLAN.md's tracked status; ask the author before any force-push.
-- Revise plan 01-07: keep BUILD-04 log identification only; the BUILD-02 Fleet comparison needs the baseline's pooled noise and is deferred.
+- Rebase `swtor` onto the 3.2.1 tag (83247ae0) before Phase 2's first code change; replace `29706d6e` with a switch-only commit; confirm FORK-PLAN.md's tracked status. Author consent given 2026-12-20 for the rebase and the force-push to `origin/swtor`: "You have my consent for the rebase onto the tag and the force-push to origin/swtor". The force-push consent covers this rebase only.
 - Add whole-session recording to Phase 2 planning (STUT-01).
 
 ### Blockers/Concerns
@@ -97,10 +97,11 @@ Recent decisions affecting current work:
 | -------- | ---- | ------ | ----------- |
 | Baseline | Nine-session A/B/C set (BASE-02, BASE-03, BASE-04); protocol sections 8 and 9 | Deferred by the author; capture before the first feature milestone needs a before-number | 2026-12-20 (01-05) |
 | Verification | BUILD-02 Fleet comparison of self-built against official 3.2.1 (needs baseline pooled noise) | Deferred with the baseline | 2026-12-20 (01-05) |
+| Verification | BUILD-02 comparison and the first launch of `self-v3.2.1-debugoptimized` (plan 01-07 deferred) | Deferred by the author; BUILD-04 stays partial until the debugoptimized DLL is loaded | 2026-12-20 (01-07) |
 | Measurement | Exclusive fullscreen versus borderless comparison | Deferred to STUT-02 (Phase 2) | 2026-12-20 (01-05) |
 
 ## Session Continuity
 
 Last session: 2026-12-20
-Stopped at: Completed 01-06-PLAN.md
-Resume file: .planning/phases/01-baseline-and-stock-build/01-07-PLAN.md
+Stopped at: Closed 01-07-PLAN.md as deferred
+Resume file: None (Phase 1 verification next)
